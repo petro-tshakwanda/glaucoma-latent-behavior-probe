@@ -1,0 +1,3 @@
+# Native Windows 11 (CPU). TensorFlow has no native-Windows GPU support; for GPU use WSL2 + requirements-gpu.txt.
+tensorflow==2.20.0
+-r requirements-common.txt

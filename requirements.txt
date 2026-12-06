@@ -1,0 +1,17 @@
+# Tested with Python 3.13 on Linux (CPU smoke test, December 2026).
+# For GPU training replace tensorflow-cpu with tensorflow[and-cuda]==2.20.0.
+tensorflow-cpu==2.20.0
+keras==3.16.0
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+opencv-python-headless==5.1.0.95
+joblib==1.6.0
+matplotlib==3.11.2
+PyYAML==6.0.4
+pyarrow==26.0.1
+huggingface_hub==2.6.0
+datasets==5.2.0
+pytest==9.2.0
+Jinja2==3.1.6

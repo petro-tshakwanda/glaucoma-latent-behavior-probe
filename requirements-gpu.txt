@@ -1,0 +1,3 @@
+# Linux + NVIDIA GPU (CUDA wheels are pulled in by the [and-cuda] extra).
+tensorflow[and-cuda]==2.20.0
+-r requirements-common.txt

@@ -1,0 +1,28 @@
+# Study 2 (extended validation). Training recipe identical to Study 1; evaluation design extended.
+seed: 2026                       # overridden per run by the runner (training seed)
+split_seed: 2026                 # one fixed data split for every seed -> ensemble + comparable test set
+image_size: 224
+batch_size: 16
+head_epochs: 12
+finetune_epochs: 20
+head_learning_rate: 0.001
+finetune_learning_rate: 0.00001
+weight_decay: 0.0001
+dropout: 0.30
+unfreeze_last_n: 40
+early_stopping_patience: 6
+pca_components: 48
+isolation_estimators: 400
+bis_state_weight: 0.65
+bis_delta_weight: 0.25
+bis_quality_weight: 0.10
+warning_nominal_fpr: 0.10
+critical_nominal_fpr: 0.025
+trajectory_visits: 6
+max_test_trajectories: 150       # all test maps
+nominal_trajectories_per_source: 12  # 12 nominal vs 12 perturbed families -> anomaly prevalence 0.5
+perturbation_set: extended       # 6 original + 6 OCT-specific families
+include_progression: true        # simulated structural thinning trajectories
+target_sensitivity: 0.85
+bootstrap_iterations: 1000
+pretrained: true

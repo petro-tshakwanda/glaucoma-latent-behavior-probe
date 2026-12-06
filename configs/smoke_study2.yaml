@@ -1,0 +1,16 @@
+# Offline CPU smoke test of the Study 2 runner on synthetic maps. Numbers are meaningless.
+seed: 2026
+split_seed: 2026
+image_size: 64
+batch_size: 8
+head_epochs: 1
+finetune_epochs: 1
+pca_components: 8
+isolation_estimators: 50
+max_test_trajectories: 6
+nominal_trajectories_per_source: 2
+perturbation_set: extended
+include_progression: true
+bootstrap_iterations: 20
+pretrained: false
+fast_dev_run: true

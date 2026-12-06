@@ -1,0 +1,23 @@
+{
+  "_source": "Canonical notebook run 20260628T032927Z (Google Colab GPU, Python 3.12.13, TensorFlow 2.20.0). Values copied from the executed notebook outputs (notebooks/Glaucoma_Latent_Behavior_Monitoring_CANONICAL.ipynb).",
+  "_tolerance_note": "GPU kernels are not bit-reproducible across hardware/driver versions even with op determinism. A re-run is considered a successful reproduction if every metric is within the stated absolute tolerance.",
+  "split": {"train": 700, "val": 150, "test": 150, "source": "stratified_70_15_15"},
+  "intensity_stats": {"lower": -2.0, "upper": 210.0, "median": 58.8636360168457},
+  "clinical_test_metrics": {
+    "roc_auc": 0.880597, "pr_auc": 0.874424, "accuracy": 0.806667, "balanced_accuracy": 0.793652,
+    "precision": 0.865385, "sensitivity_recall": 0.671642, "specificity": 0.915663, "f1": 0.756303,
+    "brier": 0.189681, "ece_10_bins": 0.206799, "threshold": 0.647310, "temperature": 2.247594,
+    "roc_auc_ci95_low": 0.822325, "roc_auc_ci95_high": 0.930623
+  },
+  "probe": {"pca_explained_variance": 0.736158, "warning_threshold": 21.535714, "critical_threshold": 14.437976},
+  "probe_benchmark": {
+    "Proposed BIS risk": {"roc_auc": 0.868078, "pr_auc": 0.977468, "sensitivity_at_5pct_fpr": 0.653889, "spearman_severity": 0.208905,
+                          "median_detection_delay_visits": 0.0, "detection_rate": 0.833333, "median_lead_time_to_prediction_flip": 1.0},
+    "State risk only": {"roc_auc": 0.854622, "pr_auc": 0.972602, "sensitivity_at_5pct_fpr": 0.539444},
+    "Delta risk only": {"roc_auc": 0.725040, "pr_auc": 0.946849, "sensitivity_at_5pct_fpr": 0.340556},
+    "Prediction entropy": {"roc_auc": 0.367219, "pr_auc": 0.801442, "sensitivity_at_5pct_fpr": 0.016111},
+    "Mahalanobis distance": {"roc_auc": 0.856406, "pr_auc": 0.972797, "sensitivity_at_5pct_fpr": 0.524444}
+  },
+  "bis_risk_auroc_ci95": [0.853968, 0.880161],
+  "tolerance_abs": {"clinical": 0.05, "probe": 0.03}
+}

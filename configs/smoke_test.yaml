@@ -1,0 +1,12 @@
+# Offline smoke test on synthetic maps: checks the code runs end to end. Numbers are meaningless.
+seed: 2026
+image_size: 64
+batch_size: 8
+head_epochs: 1
+finetune_epochs: 1
+pca_components: 8
+isolation_estimators: 50
+max_test_trajectories: 6
+bootstrap_iterations: 20
+pretrained: false
+fast_dev_run: true
