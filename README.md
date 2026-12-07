@@ -11,7 +11,7 @@ A glaucoma classifier is trained on OCT retinal-nerve-fiber-layer thickness (RNF
 
 * **Study 3 (real-data toolkit):** site recalibration from real repeat scans, true longitudinal / external evaluation (device changes, confirmed progression) and blinded clinician review for shadow deployment, run on your own OCT thickness maps (`scripts/14_study3_real_data.py`; REPRODUCE.md, Section C).
 
-Archived release: https://doi.org/10.5281/zenodo.XXXXXXX (replace after the first Zenodo release; see [docs/RELEASE.md](docs/RELEASE.md)).
+Archived release: https://doi.org/10.5281/zenodo.1234567 (replace after the first Zenodo release; see [docs/RELEASE.md](docs/RELEASE.md)).
 
 > ⚠️ Research use only. Not a medical device. Never use for patient care.
 
