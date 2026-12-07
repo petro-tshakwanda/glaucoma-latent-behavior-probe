@@ -1,0 +1,40 @@
+{
+  "age_cut_years": 65.05000000000001,
+  "counts": [
+    {
+      "glaucoma": 0,
+      "n": 83,
+      "split": "test"
+    },
+    {
+      "glaucoma": 1,
+      "n": 67,
+      "split": "test"
+    },
+    {
+      "glaucoma": 0,
+      "n": 228,
+      "split": "train"
+    },
+    {
+      "glaucoma": 1,
+      "n": 122,
+      "split": "train"
+    },
+    {
+      "glaucoma": 0,
+      "n": 50,
+      "split": "val"
+    },
+    {
+      "glaucoma": 1,
+      "n": 25,
+      "split": "val"
+    }
+  ],
+  "split_source": "stratified_70_15_15",
+  "target_column": "glaucoma",
+  "train_n": 350,
+  "train_stratum": "age_le_median",
+  "val_n": 75
+}

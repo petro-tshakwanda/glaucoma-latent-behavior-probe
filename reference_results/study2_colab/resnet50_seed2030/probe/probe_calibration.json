@@ -1,0 +1,7 @@
+{
+  "critical_threshold": 12.608065476190477,
+  "pca_components": 48,
+  "pca_explained_variance": 0.7133906483650208,
+  "uncertainty_escalation_threshold": 0.9984458601037003,
+  "warning_threshold": 21.837142857142858
+}

@@ -1,0 +1,5 @@
+{
+  "age_cut_years": 65.05000000000001,
+  "auroc_bis_risk_older_vs_younger": 0.5333035714285714,
+  "train_stratum": "age_le_median"
+}

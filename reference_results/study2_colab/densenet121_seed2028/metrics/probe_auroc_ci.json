@@ -1,0 +1,9 @@
+{
+  "bis_risk_auroc_ci95": [
+    0.8953152484567901,
+    0.9077854077160494
+  ],
+  "n_followup": 18000,
+  "n_perturbed": 9000,
+  "prevalence": 0.5
+}

@@ -1,0 +1,3 @@
+corruption,alert_rate_at_watch,spearman_prob_vs_severity,prediction_glaucoma_rate_at_s1
+progression_diffuse,0.0,0.03162783967246416,0.52
+progression_wedge,0.013333333333333334,0.06482335417379889,0.5533333333333333

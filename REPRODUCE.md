@@ -7,33 +7,33 @@ This guide reproduces every number, table and figure in
 
 Repository: <https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe>
 
-The paper has two studies, and both are run by one command, `scripts/run_study.py`:
-
-| Study | What it is | Runs | Compute (one GPU) |
+| Part | What it is | Data needed | Compute |
 |---|---|---|---|
-| **Study 1** (reference) | the single-seed experiment reported in Section 3 | 1 run, ResNet-50 | ≈ 30 min |
-| **Study 2** (extended validation) | 5 ResNet-50 seeds + 3 DenseNet-121 seeds + 1 age-shift run; 12 perturbation families; balanced nominal/perturbed design; structural-progression trajectories; weight tuning with held-out families; repeat-variability sensitivity; subgroup audit; deep ensemble | 9 runs + aggregation | ≈ 4–6 h on a Colab T4, ≈ 1.5–2.5 h on an A100 |
+| **Study 1** | single-seed reference experiment (paper Sections 3.1–3.7) | Harvard-GDP (public) | ≈ 30 min, one GPU |
+| **Study 2** | 5 ResNet-50 + 3 DenseNet-121 seeds + age-shift run; 12 families; progression; weights; repeat variability; subgroup audit; ensemble (Section 3.8) | Harvard-GDP | ≈ 4–6 h Colab T4, ≈ 1.5–2.5 h A100 |
+| **Sex re-audit** | reads sex and redoes the subgroup audit of existing runs, no retraining | Harvard-GDP | ≈ 2 min, CPU |
+| **Study 3** | real-data validation: site recalibration from real repeat scans, true longitudinal / external evaluation (device changes, confirmed progression), blinded clinician review for shadow deployment (Section 4.5) | **your own** OCT RNFLT maps (manifest) | minutes |
 
-Every stage writes a `.done_<stage>` marker, so **re-running the same command resumes where it stopped** (useful when Colab disconnects).
+Every stage writes a `.done_<stage>` marker, so **re-running a command resumes where it stopped**, and runs already finished (e.g. your Study 2 runs in Drive) are reused.
 
-Each step is tagged with **where** it runs:
+Where each step runs:
 
 | Tag | Where |
 |---|---|
 | 🌐 **BROWSER** | a web page |
-| ☁️ **COLAB** | a code cell in the Google Colab notebook |
-| 🪟 **POWERSHELL** | Windows 11 PowerShell (Start → type *PowerShell* → Windows PowerShell) |
-| 🐧 **UBUNTU (WSL)** | the Ubuntu terminal that runs inside Windows 11 (WSL2) |
+| ☁️ **COLAB** | a code cell of the Colab notebook |
+| 🪟 **POWERSHELL** | Windows 11 PowerShell |
+| 🐧 **UBUNTU (WSL)** | the Ubuntu terminal inside Windows 11 (WSL2) |
 
 ---
 
-## 0. Before you start (both routes)
+## 0. Before you start
 
 🌐 **BROWSER**
 
-1. Read the Harvard-GDP dataset card and licence: <https://huggingface.co/datasets/harvardairobotics/Harvard-GDP>. The licence is **CC BY-NC-ND 4.0**: non-commercial research only, no redistribution. You will confirm acceptance with `--accept-license` (Windows) or `ACCEPT_LICENSE = True` (Colab).
-2. Create a free Hugging Face account and a **read** token at <https://huggingface.co/settings/tokens>. It is optional, but anonymous downloads of the 9.5 GB archive are slow and rate-limited.
-3. Have ≈ 25 GB of free disk (Windows) or ≈ 2 GB of free Google Drive space (Colab; only the extracted maps and results are kept in Drive).
+1. Read the Harvard-GDP licence at <https://huggingface.co/datasets/harvardairobotics/Harvard-GDP> (CC BY-NC-ND 4.0: non-commercial research, no redistribution).
+2. Create a Hugging Face **read** token at <https://huggingface.co/settings/tokens> (optional; it speeds up the 9.5 GB download).
+3. Free space: ≈ 2 GB in Google Drive (Colab) or ≈ 25 GB on disk (Windows).
 
 ---
 
@@ -41,196 +41,168 @@ Each step is tagged with **where** it runs:
 
 ### A1. Open the notebook  🌐 BROWSER
 
-1. Go to <https://colab.research.google.com> → **File → Open notebook → GitHub**.
-2. Paste `https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe` and open **`notebooks/colab_run_pipeline.ipynb`**.
-3. **Runtime → Change runtime type → T4 GPU** (or A100/L4 with Colab Pro) → **Save**.
-4. (Optional) Left sidebar 🔑 **Secrets** → **Add new secret**: name `HF_TOKEN`, value = your token → switch on **Notebook access**.
+1. <https://colab.research.google.com> → **File → Open notebook → GitHub** → paste the repository URL → open **`notebooks/colab_run_pipeline.ipynb`**.
+2. **Runtime → Change runtime type → T4 GPU** (A100/L4 with Colab Pro) → **Save**.
+3. (Optional) 🔑 **Secrets** → add `HF_TOKEN` → enable notebook access.
 
-### A2. Set the options  ☁️ COLAB – cell 1
-
-Edit the first cell, then run it (Shift+Enter):
+### A2. Options  ☁️ COLAB – cell 1
 
 ```python
-ACCEPT_LICENSE = True     # only after reading the Harvard-GDP licence (step 0.1)
-RUN_STUDY_1    = True     # reproduce the reference run (~30 min)
-STUDY_2_PROFILE = "full"  # "full" (paper), "quick" (2+1 seeds + age shift, ~1/2 the time) or "none"
+ACCEPT_LICENSE = True          # after reading the licence
+RUN_STUDY_1 = True             # reference run
+STUDY_2_PROFILE = 'full'       # 'full', 'quick' or 'none' (finished runs are reused)
+REAUDIT_SEX = True             # adds sex to the subgroup audit of all runs
+STUDY_3_REHEARSAL = True       # rehearses Study 3 on SIMULATED example data (workflow test only)
+STUDY_3_REPEATS_CSV = ''       # your real repeat-scan manifest (see Section C)
+STUDY_3_LONGITUDINAL_CSV = ''  # your real longitudinal / external manifest (see Section C)
+STUDY_3_SITE = 'siteA'
+STUDY_3_RUN = 'resnet50_seed2026'
 ```
 
-### A3. Run everything  ☁️ COLAB – Runtime → Run all
+### A3. Run  ☁️ COLAB – Runtime → Run all
 
-The notebook then does the following, one cell per step:
-
-| Cell | What it does | Expected output |
+| Cell | Action | Expected output |
 |---|---|---|
-| 2 | Mounts Google Drive (approve the pop-up) and creates `MyDrive/glaucoma-probe/` | `Mounted at /content/drive` |
-| 3 | Clones (or updates) the repository into `/content/glaucoma-latent-behavior-probe` | `HEAD is now at …` |
-| 4 | Installs the pinned packages; if Colab's TensorFlow is not 2.20.0 it installs it and **asks you to restart** | `TensorFlow 2.20.0` and a GPU listed |
-| 5 | Runs the 13 unit tests | `13 passed` |
-| 6 | Gets the data: re-uses `MyDrive/glaucoma-probe/data` if present; otherwise downloads the archive to the Colab disk, extracts the 1,000 RNFLT maps, copies them to Drive and deletes the archive | `RNFLT maps available: 1000` |
-| 7 | **Study 1** (if `RUN_STUDY_1`) – results in `MyDrive/glaucoma-probe/runs/study1_reference` | prints the reproduction check (see A5) |
-| 8 | **Study 2** (profile) – runs in `MyDrive/glaucoma-probe/runs/study2/…`, then aggregates | `Aggregated 9 runs` and the list of Study 2 values |
-| 9 | Copies the paper assets (`paper/generated/`) to Drive and writes **`MyDrive/glaucoma-probe/study2_results.zip`** (tables, figures, metrics; no model weights) | `Wrote …/study2_results.zip` |
+| 2 | mount Google Drive | `Mounted at /content/drive` |
+| 3 | clone / update the repository | latest commit printed |
+| 4 | TensorFlow 2.20.0 (restart once if asked: Runtime → Restart session → Run all) | GPU listed |
+| 5 | unit tests | `13 passed` |
+| 6 | Harvard-GDP maps (downloaded once, cached in Drive) | `RNFLT maps available: 1000` |
+| 7 | Study 1 | run summary + comparison with the paper's values |
+| 8 | Study 2 (skips finished runs) | `Aggregated 9 runs` |
+| 9 | sex re-audit | raw sex values, `sex counts: {'female': …, 'male': …}`, updated fairness table |
+| 10 | Study 3: rehearsal and/or your real manifests | `site_calibration.json`, `study3_results.json`, review queue |
+| 11 | paper assets + **`MyDrive/glaucoma-probe/comprehensive_results.zip`** | `Wrote …` |
 
-> **If Colab disconnects** (common on the free tier after a few hours): reconnect, keep the same options, choose **Runtime → Run all** again. Completed stages are skipped; the run continues from the last unfinished stage.
-> **If cell 4 asks for a restart:** choose **Runtime → Restart session**, then **Run all** again.
+Disconnected? Reconnect and **Run all** again with the same options.
 
-### A4. Optional: run one Study 2 run at a time  ☁️ COLAB
+### A4. Update the manuscript  🌐 BROWSER (Overleaf)
 
-To spread the work over several sessions, add a cell:
-
-```python
-!python scripts/run_study.py --study 2 --profile full --data-dir /content/data/harvard_gdp \
-        --out /content/drive/MyDrive/glaucoma-probe/runs --only resnet50_seed2027 --accept-license
-```
-
-Run names: `resnet50_seed2026` … `resnet50_seed2030`, `densenet121_seed2026` … `densenet121_seed2028`, `resnet50_seed2026_ageshift`. The aggregation step (cell 8 or 9) can be run at any time and uses every finished run.
-
-### A5. Check the results  ☁️ COLAB or 🌐 Google Drive
-
-* **Study 1**: `runs/study1_reference/reports/run_summary.md` and `comparison_with_reference.csv`. Each headline metric is compared with the paper's values (`reference_results/june2026_colab_gpu.json`). The tolerance is ±0.05 for clinical metrics, ±0.03 for probe AUROC and ±0.08 for sensitivities, because GPU kernels are not bit-identical across hardware. Expected reference values: clinical test AUROC 0.881; BIS AUROC 0.868; BIS sensitivity at 5 % FPR 0.654; predictive-entropy AUROC 0.367.
-* **Study 2**: `runs/study2/aggregate/` (`per_run_metrics.csv`, `macro_values.json`, `ensemble_metrics.json`, `fairness_resnet_mean.csv`, …) and the paper assets in `paper_generated/`.
-
-### A6. Rebuild the manuscript with your Study 2 numbers  🌐 BROWSER (Overleaf)
-
-1. Download the repository's `paper/` folder (or the ZIP from GitHub) and replace `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`.
-2. Overleaf → **New project → Upload project** → upload the `paper` folder as a ZIP → **Recompile**. Every `[pending run]` marker is replaced by your numbers, tables and figures.
+Replace the repository's `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`, zip `paper/`, upload it to Overleaf (**New project → Upload project**) and recompile. Send `comprehensive_results.zip` to the corresponding author for the text update (e.g. the sex results enter the paper automatically through `\SiiSexNote`).
 
 ---
 
 ## Route B – Windows 11
 
-Two options:
+* **B-1 Native Windows (CPU):** tests, sex re-audit, Study 3, Study 1 (several hours). Not practical for Study 2.
+* **B-2 WSL2 + NVIDIA GPU:** everything, including Study 2.
 
-* **B-1 Native Windows (CPU only)** – simplest; enough for tests, the smoke runs and Study 1 (several hours). The full Study 2 on a CPU is impractical (expect days).
-* **B-2 WSL2 + NVIDIA GPU** – needed for Study 2 on your own PC. TensorFlow has no native-Windows GPU support, so the GPU route runs Ubuntu inside Windows.
-
-### B-1. Native Windows 11 (CPU)
-
-**B-1.1 Install the tools**  🪟 POWERSHELL
+### B-1. Native Windows 11  🪟 POWERSHELL
 
 ```powershell
 winget install -e --id Python.Python.3.12
 winget install -e --id Git.Git
-```
-
-Close and reopen PowerShell, then check: `py -3.12 --version` → `Python 3.12.x`; `git --version`.
-Enable long paths once (PowerShell **as Administrator**), then reopen a normal PowerShell:
-
-```powershell
-New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
-```
-
-**B-1.2 Get the code and create the environment**  🪟 POWERSHELL
-
-```powershell
+# reopen PowerShell
 cd $HOME\Documents
 git clone https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe.git
 cd glaucoma-latent-behavior-probe
 py -3.12 -m venv .venv
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned      # answer Y; allows the activation script
-.\.venv\Scripts\Activate.ps1                              # prompt now starts with (.venv)
-python -m pip install --upgrade pip
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements-windows.txt
-python -c "import tensorflow as tf; print(tf.__version__)"   # -> 2.20.0
-```
-
-**B-1.3 Verify the code (no data needed)**  🪟 POWERSHELL
-
-```powershell
-python -m pytest -q -m "not slow"                                              # 13 passed (~10 s)
-python scripts\run_study.py --study 1 --profile smoke --data-dir data\synthetic --out runs   # ~3 min
-python scripts\run_study.py --study 2 --profile smoke --data-dir data\synthetic --out runs   # ~10 min
-python scripts\12_aggregate_study2.py --placeholders                           # restore 'pending' paper assets
-```
-
-The smoke runs use 80 synthetic maps and random weights: their numbers are meaningless, and the Study 1 smoke comparison correctly reports most metrics outside tolerance.
-
-**B-1.4 Download the data**  🪟 POWERSHELL
-
-```powershell
-huggingface-cli login                         # optional: paste your read token
+python -m pytest -q -m "not slow"                                   # 13 passed
+huggingface-cli login                                               # optional
 python scripts\01_download_data.py --data-dir data\harvard_gdp --accept-license
-```
-
-Expected last line: `RNFLT maps available: 1000 under data\harvard_gdp`. If you already have `dataset.zip`, add `--archive C:\path\to\dataset.zip`.
-
-**B-1.5 Run Study 1 (CPU)**  🪟 POWERSHELL
-
-```powershell
 python scripts\run_study.py --study 1 --data-dir data\harvard_gdp --out runs --accept-license
-type runs\study1_reference\reports\run_summary.md
-Import-Csv runs\study1_reference\reports\comparison_with_reference.csv | Format-Table
 ```
 
-Running stages one at a time is equivalent, e.g. `python scripts\03_train_clinical.py --run-dir runs\study1_reference`. The order is 02 → 03 → 04 → 05 → 06 → 07.
-
-### B-2. Windows 11 + NVIDIA GPU through WSL2 (for Study 2)
-
-**B-2.1 Install WSL2 with Ubuntu**  🪟 POWERSHELL (as Administrator)
+Copy your Study 2 runs from Google Drive (`MyDrive/glaucoma-probe/runs/study2`) to `runs\study2` to run the sex re-audit and Study 3 locally:
 
 ```powershell
-wsl --install -d Ubuntu-24.04
+python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp --show-sex-values
+python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp
+python scripts\13_refresh_demographics.py --study-root runs --data-dir data\harvard_gdp --no-aggregate   # Study 1 run
 ```
 
-Restart Windows when asked. Ubuntu opens and asks for a Linux user name and password.
+### B-2. WSL2 + NVIDIA GPU  🪟 POWERSHELL (Administrator), then 🐧 UBUNTU (WSL)
 
-**B-2.2 NVIDIA driver**  🌐 BROWSER → Windows
-
-Install the current **Windows** NVIDIA Game Ready/Studio driver from <https://www.nvidia.com/Download/index.aspx>. Do **not** install a Linux driver inside WSL: the Windows driver provides the GPU to WSL2. Check in 🐧 UBUNTU (WSL): `nvidia-smi` lists your GPU.
-
-**B-2.3 Environment**  🐧 UBUNTU (WSL)
+```powershell
+wsl --install -d Ubuntu-24.04          # restart Windows when asked; install the Windows NVIDIA driver
+```
 
 ```bash
 sudo apt update && sudo apt install -y python3-venv python3-pip git
-cd ~ && git clone https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe.git
-cd glaucoma-latent-behavior-probe
-python3 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip && pip install -r requirements-gpu.txt
-python -c "import tensorflow as tf; print(tf.__version__, tf.config.list_physical_devices('GPU'))"
-python -m pytest -q -m "not slow"
-```
-
-Keep the repository and data inside the Linux file system (`~/…`), not under `/mnt/c/…`, which is much slower.
-
-**B-2.4 Run both studies**  🐧 UBUNTU (WSL)
-
-```bash
-huggingface-cli login     # optional
+git clone https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe.git && cd glaucoma-latent-behavior-probe
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-gpu.txt
+nvidia-smi && python -m pytest -q -m "not slow"
 python scripts/run_study.py --study 1 --data-dir data/harvard_gdp --out runs --accept-license
 python scripts/run_study.py --study 2 --profile full --data-dir data/harvard_gdp --out runs --accept-license
+python scripts/13_refresh_demographics.py --study-root runs/study2 --data-dir data/harvard_gdp
 ```
 
-If interrupted, run the same command again to resume. Results: `runs/study1_reference/…`, `runs/study2/aggregate/…`, and the paper assets in `paper/generated/`.
-
-**B-2.5 Open the results in Windows**  🪟 File Explorer
-
-Go to `\\wsl$\Ubuntu-24.04\home\<your-linux-user>\glaucoma-latent-behavior-probe\runs`.
+Results: `\\wsl$\Ubuntu-24.04\home\<user>\glaucoma-latent-behavior-probe\runs` in File Explorer.
 
 ---
 
-## What each Study 2 analysis answers (manuscript Section 2.9)
+## C. Study 3 with your own data (closing the remaining gaps)
 
-| Script | Question | Main output |
-|---|---|---|
-| `05_stress_benchmark.py` | detection of 12 perturbation families on all 150 test maps, balanced design | `tables/probe_benchmark_metrics.csv` |
-| `06_extended_analyses.py` | k-NN baseline, per-family results, error anticipation, subgroup false alerts and accuracy | `tables/per_family_metrics.csv`, `subgroup_*.csv` |
-| `08_progression_vs_drift.py` | can the probe tell simulated structural thinning from technical drift? | `tables/progression_vs_drift_contrasts.csv` |
-| `09_weight_lofo.py` | do tuned BIS weights generalise to a perturbation family not used for tuning? | `tables/weight_lofo.csv` |
-| `10_repeat_sensitivity.py` | how much do false-alert rates depend on the true repeat-scan variability? | `tables/repeat_sensitivity.csv` |
-| `11_population_shift.py` | does BIS flag a natural population shift (trained on younger, tested on older patients)? | `tables/population_shift.csv` |
-| `12_aggregate_study2.py` | mean ± SD over seeds and backbones, deep ensemble, paper tables/figures/macros | `runs/study2/aggregate/`, `paper/generated/` |
+Study 3 needs data that no public dataset provides (Section 4.5 of the paper): real repeat scans, true follow-up series with device changes and confirmed progression, scans from another institution or device, and clinician review. The code is ready; **the data must come from a clinical partner, under that site's ethics approval and data-use agreement, de-identified before use.**
+
+### C1. Prepare the maps and manifests  (at the clinical site)
+
+1. Export each scan's **RNFL thickness map** (peripapillary 6 × 6 mm cube) from the device review software as `.npy`/`.npz` (micrometres) or as an image whose pixel values convert to micrometres (`--um-scale`, `--um-offset`). Maps are resized to 225 × 225.
+2. Pseudonymise identifiers. Write two CSV files:
+
+**`repeats.csv`** – real test–retest scans (≥ 2 scans of the same eye in one session, ≥ 10 patients, ideally ≥ 50):
+
+| patient_id | eye_id | session_id | visit_time | image_path |
+|---|---|---|---|---|
+| P001 | P001_OD | S001 | 2027-02-01 | maps/P001_OD_s1_a.npy |
+| P001 | P001_OD | S001 | 2027-02-01 | maps/P001_OD_s1_b.npy |
+
+**`longitudinal.csv`** – follow-up series (≥ 3 visits per eye) and/or external scans:
+
+| patient_id | eye_id | visit_time | image_path | device | glaucoma | progression | quality_flag | signal_strength |
+|---|---|---|---|---|---|---|---|---|
+| P001 | P001_OD | 2024-03-01 | maps/P001_OD_v1.npy | Cirrus5000 | 1 | 0 | 0 | 8 |
+
+`device` (a change within an eye marks a device-change visit), `glaucoma` (reference diagnosis), `progression` (confirmed eye-level progression), `quality_flag` and `signal_strength` are optional; include what the site has.
+
+### C2. Run  ☁️ COLAB (cell 10, set the CSV paths in cell 1) or 🪟 POWERSHELL / 🐧 UBUNTU
+
+```bash
+RUN=runs/study2/resnet50_seed2026
+python scripts/14_study3_real_data.py recalibrate    --run-dir $RUN --manifest site/repeats.csv      --out runs/study3/siteA
+python scripts/14_study3_real_data.py evaluate       --run-dir $RUN --manifest site/longitudinal.csv --out runs/study3/siteA --use-site-calibration
+python scripts/14_study3_real_data.py review-queue   --out runs/study3/siteA
+```
+
+Rehearse first on simulated examples: `python scripts/15_make_example_manifests.py --run-dir $RUN --out data/example_site` (never report these numbers).
+
+Outputs in `runs/study3/siteA/`:
+* `site_calibration.json`, `recalibration_crossfit.csv` – site thresholds from real repeats; false-alert rate of development vs site thresholds on held-out patients (**site-specific recalibration**).
+* `study3_results.json` – external clinical AUROC with CI, BIS shift versus the development data, device-change detection, poor-quality detection, alert rates in progressing vs stable eyes (**true longitudinal and external validation**).
+* `review_queue_for_clinicians.csv` (to reviewers) and `review_key_DO_NOT_SHARE.csv` (study team).
+
+### C3. Shadow deployment and clinician review
+
+1. Run `evaluate` + `review-queue` on each month's scans while the model runs in **shadow mode** (alerts are logged, never shown in clinical care).
+2. Two clinicians independently fill the blank columns of `review_queue_for_clinicians.csv` (they see the scans, not the alert level; flagged and randomly sampled normal scans are mixed). Stack both reviewers' rows into one CSV with a `reviewer_id` column.
+3. Analyse:
+
+```bash
+python scripts/14_study3_real_data.py analyze-reviews --out runs/study3/siteA --reviews completed_reviews.csv
+```
+
+→ `review_analysis.json`: PPV of alerts for a confirmed technical problem, NPV of "normal", sampling-weighted sensitivity, Cohen's κ between reviewers (**prospective shadow deployment**).
+
+---
+
+## D. Publish the code and get the archived release DOI
+
+See [docs/RELEASE.md](docs/RELEASE.md).
+
+---
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `RuntimeError: … re-run with --accept-license` | Read the licence (step 0), add `--accept-license` / set `ACCEPT_LICENSE = True`. |
-| Hugging Face download slow or HTTP 429 | Add the `HF_TOKEN` secret (Colab) or run `huggingface-cli login`; or download `Dataset/dataset.zip` in the browser and pass `--archive`. |
-| Colab: `No GPU` | Runtime → Change runtime type → GPU; re-run. |
-| Colab disconnected | Reconnect and **Run all** with the same options; finished stages are skipped. |
-| Colab Drive quota full | Only `data/harvard_gdp/rnflt_maps` (< 1 GB) and `runs/` are kept in Drive; delete old `runs/*/checkpoints` and `runs/*/latents` folders if needed. |
-| PowerShell: `running scripts is disabled` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again. |
-| Windows: path too long errors | Enable long paths (B-1.1) and clone into a short folder such as `C:\gp`. |
-| WSL: TensorFlow lists no GPU | Update the Windows NVIDIA driver, run `wsl --update` in PowerShell, reopen Ubuntu. |
-| Out-of-memory | Set `batch_size: 8` in `configs/study2.yaml` (Study 2) or `configs/default.yaml` (Study 1), delete the affected run folder and re-run. |
-| Study 1 metrics far outside tolerance | Compare `split_summary.json` (700/150/150) and `intensity_stats.json` (−2.0 to 210.0) with the paper; check TensorFlow 2.20.0. |
+| `… re-run with --accept-license` | Read the licence, add `--accept-license` / `ACCEPT_LICENSE = True`. |
+| Slow download / HTTP 429 | Add `HF_TOKEN` (Colab) or `huggingface-cli login`; or download `Dataset/dataset.zip` in the browser and pass `--archive`. |
+| Sex counts all unknown | Cell 9 needs internet for the metadata table; run `--show-sex-values` and check the field names it prints. |
+| Colab disconnected | Reconnect, **Run all** with the same options. |
+| PowerShell: scripts disabled | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| WSL: no GPU | Update the Windows NVIDIA driver, `wsl --update`, reopen Ubuntu. |
+| Study 3: `Need repeat scans from at least 10 patients` | Add more repeat sessions; recalibration needs ≥ 10 patients (≥ 50 recommended). |
+| Study 3: map orientation differs | Use `--flip-left-eyes` if left eyes are stored unmirrored; check a few maps visually against Harvard-GDP examples. |

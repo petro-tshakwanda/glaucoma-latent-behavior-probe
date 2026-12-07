@@ -113,6 +113,46 @@ def _scalar(value: Any, default: Any = np.nan) -> Any:
     return item
 
 
+SEX_KEYS = ("male", "gender", "sex")
+SEX_CODING: dict[str, int] = {}  # optional numeric coding override, e.g. {"0": 0, "1": 1} meaning code -> male flag
+
+
+def _sex_to_male(data, keys) -> float:
+    """Return 1 (male), 0 (female) or NaN. Reads whichever of male/gender/sex the file has.
+    String values (male/female/m/f) are decoded directly; numeric codes need SEX_CODING
+    (set from the dataset card with --sex-coding) unless the key is 'male'."""
+    for key in SEX_KEYS:
+        if key not in keys:
+            continue
+        raw = _scalar(data[key], None)
+        if raw is None:
+            return np.nan
+        text = str(raw).strip().lower()
+        if text in ("male", "m", "man"):
+            return 1.0
+        if text in ("female", "f", "woman"):
+            return 0.0
+        if key == "male" and text in ("0", "1", "0.0", "1.0"):
+            return float(float(text) == 1.0)
+        code = text.split(".")[0]
+        if code in SEX_CODING:
+            return float(SEX_CODING[code])
+        return np.nan
+    return np.nan
+
+
+def raw_sex_values(root: Path, limit: int = 50) -> dict:
+    """Distinct raw values of the sex field in the first files (to read the coding)."""
+    seen: dict = {}
+    for path in sorted(Path(root).rglob("data_*.npz"))[:limit]:
+        with np.load(path, allow_pickle=True) as data:
+            for key in SEX_KEYS:
+                if key in data.files:
+                    v = str(_scalar(data[key], None)); seen[(key, v)] = seen.get((key, v), 0) + 1
+                    break
+    return seen
+
+
 def index_harvard_gdp(root: Path, with_hash: bool = True) -> pd.DataFrame:
     files = sorted(Path(root).rglob("data_*.npz"))
     if not files:
@@ -130,7 +170,7 @@ def index_harvard_gdp(root: Path, with_hash: bool = True) -> pd.DataFrame:
                 "glaucoma": int(_scalar(data["glaucoma"], 0)) if "glaucoma" in keys else np.nan,
                 "md": float(_scalar(data["md"])) if "md" in keys else np.nan,
                 "age": float(_scalar(data["age"])) if "age" in keys else np.nan,
-                "male": int(_scalar(data["male"], -1)) if "male" in keys else np.nan,
+                "male": _sex_to_male(data, keys),
                 "race": str(_scalar(data["race"], "unknown")) if "race" in keys else "unknown",
                 "hispanic": str(_scalar(data["hispanic"], "unknown")) if "hispanic" in keys else "unknown",
                 "sha256": sha256_file(path) if with_hash else "",
@@ -140,6 +180,28 @@ def index_harvard_gdp(root: Path, with_hash: bool = True) -> pd.DataFrame:
                 rec[name] = value if value in (0.0, 1.0) else np.nan
             records.append(rec)
     return pd.DataFrame(records).drop_duplicates("sample_id").sort_values("sample_id").reset_index(drop=True)
+
+
+def fill_sex_from_metadata(idx: pd.DataFrame, meta: pd.DataFrame | None) -> pd.DataFrame:
+    """Fill missing sex (column 'male': 1 male, 0 female) from the official Harvard-GDP
+    metadata table, whose 'gender' column holds the strings 'female'/'male'."""
+    if meta is None or "sample_id" not in meta.columns:
+        return idx
+    col = next((c for c in ("gender", "sex", "male") if c in meta.columns), None)
+    if col is None:
+        return idx
+    def to_male(v):
+        t = str(v).strip().lower()
+        if t in ("male", "m", "1", "1.0"):
+            return 1.0
+        if t in ("female", "f", "0", "0.0"):
+            return 0.0
+        return np.nan
+    m = meta[["sample_id", col]].drop_duplicates("sample_id").set_index("sample_id")[col].map(to_male)
+    out = idx.copy()
+    missing = out["male"].isna() if "male" in out else pd.Series(True, index=out.index)
+    out.loc[missing, "male"] = out.loc[missing, "sample_id"].map(m)
+    return out
 
 
 def target_column(task: str) -> str:

@@ -1,0 +1,16 @@
+{
+  "title": "glaucoma-latent-behavior-probe: latent-space behavioral integrity monitoring of an OCT-based glaucoma classifier",
+  "description": "Code, configurations, results (Study 1 and Study 2), Study 3 real-data toolkit and reproduction guides (Google Colab, Windows 11) for: Mpiana F., Tshakwanda P. M., Kumar H., Kasoro N. Latent-Space Behavioral Integrity Monitoring of an OCT-Based Glaucoma Classifier: An Unsupervised, Non-Intrusive Probe for Preventive Safety (submitted to Diagnostics, MDPI). Research use only; not a medical device. The Harvard-GDP data are not redistributed.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Mpiana, Fernand", "affiliation": "École Supérieure d'Informatique Salama (ESIS Salama), Lubumbashi, Democratic Republic of the Congo"},
+    {"name": "Tshakwanda, Petro M.", "affiliation": "Department of Electrical and Computer Engineering, University of New Mexico, Albuquerque, NM, USA"},
+    {"name": "Kumar, Harsh", "affiliation": "R. B. Annis School of Engineering, University of Indianapolis, Indianapolis, IN, USA"},
+    {"name": "Kasoro, Nathanaël", "affiliation": "Université de Kinshasa, Kinshasa, Democratic Republic of the Congo"}
+  ],
+  "keywords": ["glaucoma", "optical coherence tomography", "retinal nerve fiber layer", "deep learning", "out-of-distribution detection", "AI safety", "post-market surveillance", "reproducibility"],
+  "related_identifiers": [
+    {"identifier": "https://huggingface.co/datasets/harvardairobotics/Harvard-GDP", "relation": "requires", "resource_type": "dataset"}
+  ]
+}

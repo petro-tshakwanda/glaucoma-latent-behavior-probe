@@ -1,0 +1,3 @@
+stratum,n_maps,median_bis,alert_rate_watch,clinical_auroc,clinical_accuracy
+younger (in training stratum),80,39.29107142857143,0.13125,0.7185454545454545,0.7875
+older (out of training stratum),70,40.15535714285714,0.2,0.8639455782312925,0.7

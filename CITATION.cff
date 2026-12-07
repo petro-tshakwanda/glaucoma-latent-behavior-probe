@@ -1,12 +1,22 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article and this repository."
-title: "glaucoma-latent-behavior-probe: latent-space behavioral integrity monitoring for glaucoma AI"
-version: 1.0.0
+title: "glaucoma-latent-behavior-probe: latent-space behavioral integrity monitoring of an OCT-based glaucoma classifier"
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/petro-tshakwanda/glaucoma-latent-behavior-probe"
+doi: 10.5281/zenodo.XXXXXXX
 authors:
-  - {family-names: Mpiana, given-names: Fernand}
-  - {family-names: Mushidi Tshakwanda, given-names: Petro}
-  - {family-names: Kumar, given-names: Harsh}
-  - {family-names: Kasoro, given-names: "Nathanaël"}
-# doi: add the Zenodo DOI after the first release
+  - family-names: Mpiana
+    given-names: Fernand
+    affiliation: "École Supérieure d'Informatique Salama (ESIS Salama), Lubumbashi, Democratic Republic of the Congo"
+  - family-names: Tshakwanda
+    given-names: Petro M.
+    affiliation: "Department of Electrical and Computer Engineering, University of New Mexico, Albuquerque, NM, USA"
+    email: pmushidi@unm.edu
+  - family-names: Kumar
+    given-names: Harsh
+    affiliation: "R. B. Annis School of Engineering, University of Indianapolis, Indianapolis, IN, USA"
+    email: kumarh@uindy.edu
+  - family-names: Kasoro
+    given-names: "Nathanaël"
+    affiliation: "Université de Kinshasa, Kinshasa, Democratic Republic of the Congo"

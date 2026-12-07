@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from glaucoma_probe.cli import base_parser, setup  # noqa: E402
-from glaucoma_probe.data import assign_splits, index_harvard_gdp, load_hf_metadata, target_column, validate_split_integrity  # noqa: E402
+from glaucoma_probe.data import assign_splits, fill_sex_from_metadata, index_harvard_gdp, load_hf_metadata, target_column, validate_split_integrity  # noqa: E402
 from glaucoma_probe.preprocess import compute_training_intensity_stats  # noqa: E402
 from glaucoma_probe.utils import environment_snapshot, save_json, save_table  # noqa: E402
 
@@ -24,6 +24,7 @@ cfg, d = setup(a)
 target = target_column(cfg.clinical_task)
 idx = index_harvard_gdp(Path(a.data_dir))
 meta = None if a.no_official_metadata else load_hf_metadata(d.root / "hf_cache")
+idx = fill_sex_from_metadata(idx, meta)
 idx, split_source = assign_splits(idx, meta, target, cfg.effective_split_seed)
 idx = idx[idx[target].notna()].reset_index(drop=True)
 validate_split_integrity(idx, target)

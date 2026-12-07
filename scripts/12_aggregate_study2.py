@@ -49,6 +49,7 @@ MACROS = {
     "SiiShiftAuroc": "AUROC of BIS risk older vs younger (age-shift run)", "SiiShiftAlertOld": "alert rate older", "SiiShiftAlertYoung": "alert rate younger",
     "SiiShiftClinOld": "clinical AUROC older", "SiiShiftClinYoung": "clinical AUROC younger",
     "SiiFairMaxGap": "largest between-group FAR difference", "SiiFairMinP": "smallest disparity-test p value",
+    "SiiSexNote": "sentence reporting the sex audit (or why it was not possible)",
 }
 PENDING = r"\pending{}"
 
@@ -180,7 +181,7 @@ def main_aggregate(root: Path) -> None:
     mat = fm.loc[order, ["auroc_risk_score", "auroc_knn_distance", "auroc_uncertainty_entropy"]].to_numpy()
     im = ax.imshow(mat, cmap="RdBu_r", vmin=0, vmax=1, aspect="auto")
     for (i, j), v in np.ndenumerate(mat):
-        ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7)
+        ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7, color="white" if (v > 0.8 or v < 0.2) else "black")
     ax.set_yticks(range(len(order))); ax.set_yticklabels([o.replace("_", " ") for o in order], fontsize=7)
     ax.set_xticks(range(3)); ax.set_xticklabels(["BIS", "k-NN", "Entropy"]); fig.colorbar(im, ax=ax, label="AUROC")
     fig.tight_layout(); fig.savefig(GEN / "fig_families.png", dpi=300); plt.close(fig)
@@ -266,24 +267,62 @@ def main_aggregate(root: Path) -> None:
         rows += [[f"Age shift: {s.stratum} (n={int(s.n_maps)})", fmt(s.alert_rate_watch), "--", fmt(s.clinical_auroc)] for _, s in ps.iterrows()]
     write_table("tab_repeat_popshift", ["Condition", "Alert rate (watch)", "Alert rate (critical)", "Clinical AUROC"], rows or [["--", "--", "--", "--"]], "Xccc")
 
-    # ---- fairness (ResNet seeds)
-    au = pd.concat([pd.read_csv(r["dir"] / "tables" / "subgroup_false_alert_audit.csv").assign(run=r["name"]) for r in res])
-    cp = pd.concat([pd.read_csv(r["dir"] / "tables" / "subgroup_clinical_performance.csv").assign(run=r["name"]) for r in res])
-    ts = pd.concat([pd.read_csv(r["dir"] / "tables" / "subgroup_false_alert_tests.csv").assign(run=r["name"]) for r in res if (r["dir"] / "tables" / "subgroup_false_alert_tests.csv").stat().st_size > 1])
-    A = au.groupby(["attribute", "group"]).agg(n=("n", "first"), far=("false_alert_rate", "mean"), far_min=("false_alert_rate", "min"), far_max=("false_alert_rate", "max"))
-    C = cp.groupby(["attribute", "group"])[["sensitivity", "specificity"]].mean()
-    F = A.join(C); F.to_csv(out / "fairness_resnet_mean.csv")
-    gaps = F.groupby(level=0).far.agg(lambda s: s.max() - s.min())
-    V["SiiFairMaxGap"] = fmt(gaps.max()) + f" ({gaps.idxmax().replace('_', ' ')})"
-    V["SiiFairMinP"] = fmt(ts.p_value.min()) if len(ts) else "--"
-    write_table("tab_fairness", ["Attribute", "Group", "$n$ maps", "False-alert rate (range)", "Clin. sensitivity", "Clin. specificity"],
-                [[a.replace("_", " "), str(g).replace("_", " "), str(int(row.n) // 2), f"{row.far:.3f} ({row.far_min:.3f}--{row.far_max:.3f})", fmt(row.sensitivity), fmt(row.specificity)]
-                 for (a, g), row in F.iterrows()], "llcccc")
-    fig, ax = plt.subplots(figsize=(6.5, 3.2))
-    lab = [f"{a.replace('_', ' ')}: {g}" for a, g in F.index]
-    ax.errorbar(range(len(F)), F.far, yerr=[F.far - F.far_min, F.far_max - F.far], fmt="o")
-    ax.axhline(0.10, ls=":", c="grey"); ax.set_xticks(range(len(F))); ax.set_xticklabels(lab, rotation=60, ha="right", fontsize=7)
-    ax.set_ylabel("False-alert rate (watch)"); fig.tight_layout(); fig.savefig(GEN / "fig_fairness.png", dpi=300); plt.close(fig)
+    # ---- fairness (ResNet seeds), patient level: one clean acquisition per test patient
+    from scipy import stats as _st
+    MIN_N = 10  # groups smaller than this are shown (marked) but excluded from gaps and tests
+    recs, tests = [], []
+    for r in res:
+        thr_w = json.loads((r["dir"] / "probe" / "probe_calibration.json").read_text())["warning_threshold"]
+        nom = pd.read_csv(r["dir"] / "tables" / "nominal_test_acquisitions_bis.csv")
+        cl = nom[nom.acquisition == "clean"].copy()
+        cl["alert"] = (cl.bis < thr_w).astype(int)
+        cl["sex"] = cl["male"].map({1.0: "male", 0.0: "female"}) if "male" in cl else np.nan
+        cl["ethnicity"] = cl["hispanic"].map({"yes": "Hispanic", "no": "non-Hispanic"}).fillna(cl["hispanic"]) if "hispanic" in cl else np.nan
+        cl["age_group"] = pd.qcut(cl["age"], 3, labels=["lower tertile", "middle tertile", "upper tertile"]).astype(str)
+        for col in ("sex", "race", "ethnicity", "age_group"):
+            sub = cl[cl[col].notna() & ~cl[col].astype(str).isin(["unknown", "nan"])]
+            for g, d in sub.groupby(col):
+                recs.append({"run": r["name"], "attribute": col, "group": g, "n": len(d), "far": d.alert.mean()})
+            big = sub.groupby(col).filter(lambda d: len(d) >= MIN_N)
+            if big[col].nunique() >= 2:
+                tab = pd.crosstab(big[col], big.alert).reindex(columns=[0, 1], fill_value=0)
+                pval = _st.fisher_exact(tab.values)[1] if tab.shape == (2, 2) else _st.chi2_contingency(tab.values)[1]
+                tests.append({"run": r["name"], "attribute": col, "p": float(pval)})
+    A = pd.DataFrame(recs).groupby(["attribute", "group"]).agg(n=("n", "first"), far=("far", "mean"), far_min=("far", "min"), far_max=("far", "max"))
+    cp = pd.concat([pd.read_csv(r["dir"] / "tables" / "subgroup_clinical_performance.csv") for r in res])
+    cp["group"] = cp["group"].replace({"yes": "Hispanic", "no": "non-Hispanic"})
+    C = cp.groupby(["attribute", "group"])[["n_glaucoma", "sensitivity", "specificity"]].mean()
+    F = A.join(C, how="left"); F.to_csv(out / "fairness_resnet_patient_level.csv")
+    T = pd.DataFrame(tests)
+    if len(T):
+        T.to_csv(out / "fairness_tests_patient_level.csv", index=False)
+    Fb = F[F.n >= MIN_N]
+    gaps = Fb.groupby(level=0).far.agg(lambda x: x.max() - x.min()) if len(Fb) else pd.Series(dtype=float)
+    if len(gaps):
+        att = gaps.idxmax(); V["SiiFairMaxGap"] = f"{gaps.max():.3f} ({att.replace('_', ' ')})"
+    if len(T):
+        med = T.groupby("attribute").p.agg(["median", "min", "max"])
+        best = med["median"].idxmin()
+        V["SiiFairMinP"] = f"{med.loc[best, 'median']:.3f} ({best.replace('_', ' ')}; range {med.loc[best, 'min']:.3f}--{med.loc[best, 'max']:.3f} over seeds)"
+    sexrows = F.loc["sex"] if "sex" in F.index.get_level_values(0) else None
+    if sexrows is not None and len(sexrows[sexrows.n >= MIN_N]) >= 2:
+        fr = sexrows.far.to_dict(); ps = T[T.attribute == "sex"].p if len(T) else pd.Series(dtype=float)
+        ptxt = f" (median $p$ = {ps.median():.3f} over runs)" if len(ps) else ""
+        V["SiiSexNote"] = (f"By sex, false-alert rates on clean scans were {fr.get('female', float('nan')):.3f} in female and "
+                           f"{fr.get('male', float('nan')):.3f} in male patients{ptxt}.")
+    else:
+        V["SiiSexNote"] = ("Sex could not be audited in these runs because the sex field was not extracted from the data files; "
+                           "the corrected extraction and a re-audit that needs no retraining are included in the repository.")
+    write_table("tab_fairness", ["Attribute", "Group", "Patients", "FAR (range)", "Glaucoma $n$", "Sens.", "Spec."],
+                [[a.replace("_", " "), str(g) + ("$^\\dagger$" if row.n < MIN_N else ""), str(int(row.n)), f"{row.far:.3f} ({row.far_min:.3f}--{row.far_max:.3f})",
+                  fmt(row.n_glaucoma, 0), fmt(row.sensitivity), fmt(row.specificity)] for (a, g), row in F.iterrows()], ">{\\raggedright\\arraybackslash}p{1.6cm}Xccccc")
+    Fp = F[F.n >= MIN_N]  # groups below MIN_N are listed in the table only
+    fig, ax = plt.subplots(figsize=(6.5, 3.6))
+    lab = [f"{a.replace('_', ' ')}: {g} (n={int(row.n)})" for (a, g), row in Fp.iterrows()]
+    ax.errorbar(range(len(Fp)), Fp.far, yerr=[Fp.far - Fp.far_min, Fp.far_max - Fp.far], fmt="o", capsize=3)
+    ax.axhline(0.10, ls=":", c="grey"); ax.set_xticks(range(len(Fp))); ax.set_xticklabels(lab, rotation=45, ha="right", fontsize=7)
+    ax.set_ylim(-0.02, max(0.3, float(Fp.far_max.max()) + 0.05)); ax.set_ylabel("False-alert rate (watch)")
+    fig.tight_layout(); fig.savefig(GEN / "fig_fairness.png", dpi=300); plt.close(fig)
 
     write_macros(V)
     json.dump(V, open(out / "macro_values.json", "w"), indent=2)
