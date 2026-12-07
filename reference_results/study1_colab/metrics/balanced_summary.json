@@ -1,0 +1,9 @@
+{
+  "auprc": 0.9775444509075037,
+  "auprc_chance": 0.8571428571428571,
+  "auprc_gain": 0.8428111563525262,
+  "n_followup": 2100,
+  "n_nominal": 300,
+  "n_perturbed": 1800,
+  "prevalence": 0.8571428571428571
+}

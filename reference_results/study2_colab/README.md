@@ -8,5 +8,5 @@ configurations only (no model weights; the large per-visit score files are omitt
   and the patient-level subgroup audit (`fairness_resnet_patient_level.csv`, `fairness_tests_patient_level.csv`).
 * Re-create the paper assets from these files (no GPU): `python scripts/12_aggregate_study2.py --study-root reference_results/study2_colab`
 
-Known issue in this run: the sex field was not extracted (all patients "unknown"). Re-audit without retraining
-(needs the data files): `python scripts/13_refresh_demographics.py --study-root <your runs/study2> --data-dir <data> --show-sex-values`.
+Sex was added on 6 December 2026 without retraining (`scripts/13_refresh_demographics.py`, from the official
+metadata table); the subgroup audit in `aggregate/` includes it.

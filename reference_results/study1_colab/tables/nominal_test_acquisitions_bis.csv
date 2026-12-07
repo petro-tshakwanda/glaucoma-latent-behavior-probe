@@ -1,0 +1,301 @@
+sample_id,acquisition,bis,age,male,race,hispanic
+data_0004,clean,28.45714285714286,35.36,0.0,White,no
+data_0036,clean,60.7904761904762,72.39,0.0,White,no
+data_0048,clean,46.538095238095245,58.25,1.0,White,no
+data_0049,clean,10.042857142857143,69.81,0.0,White,no
+data_0051,clean,36.171428571428564,36.08,1.0,Black or African American,no
+data_0060,clean,41.34761904761904,42.66,0.0,Asian,no
+data_0061,clean,90.83809523809524,75.24,1.0,White,no
+data_0069,clean,28.047619047619055,64.3,0.0,White,no
+data_0083,clean,46.371428571428574,71.05,0.0,Asian,no
+data_0085,clean,34.43809523809524,64.76,0.0,White,no
+data_0087,clean,58.195238095238096,59.45,0.0,Black or African American,no
+data_0096,clean,22.261904761904773,59.25,0.0,White,no
+data_0102,clean,25.542857142857144,60.52,1.0,Black or African American,no
+data_0110,clean,20.004761904761903,55.22,1.0,White,no
+data_0116,clean,31.680952380952387,70.33,1.0,White,no
+data_0120,clean,27.128571428571423,62.66,0.0,White,no
+data_0125,clean,66.85238095238095,41.92,1.0,White,no
+data_0127,clean,78.2,72.64,1.0,White,no
+data_0134,clean,41.46666666666666,56.6,0.0,White,no
+data_0140,clean,58.31904761904762,61.01,0.0,White,no
+data_0147,clean,23.49523809523809,77.64,0.0,White,no
+data_0154,clean,11.323809523809524,72.58,1.0,White,no
+data_0158,clean,56.62380952380952,64.37,1.0,White,no
+data_0159,clean,37.028571428571425,45.32,0.0,White,no
+data_0168,clean,29.133333333333333,69.8,1.0,White,no
+data_0181,clean,74.53333333333335,53.92,1.0,White,no
+data_0182,clean,94.33809523809525,71.64,1.0,White,no
+data_0199,clean,67.81428571428572,53.46,0.0,Asian,no
+data_0207,clean,21.22857142857143,30.42,1.0,White,no
+data_0214,clean,54.980952380952374,80.79,1.0,White,no
+data_0241,clean,80.04761904761905,66.72,1.0,White,no
+data_0249,clean,24.342857142857145,79.02,0.0,Black or African American,no
+data_0251,clean,28.095238095238084,67.78,0.0,Asian,no
+data_0274,clean,17.985714285714284,62.84,0.0,White,no
+data_0285,clean,18.980952380952377,63.84,0.0,White,no
+data_0306,clean,59.22857142857143,77.83,1.0,White,no
+data_0322,clean,13.25238095238096,78.15,0.0,White,no
+data_0323,clean,67.1857142857143,74.63,1.0,White,no
+data_0325,clean,19.890476190476182,49.78,0.0,White,no
+data_0333,clean,11.552380952380947,69.74,1.0,White,no
+data_0336,clean,48.04285714285713,68.05,0.0,Black or African American,no
+data_0343,clean,8.347619047619048,59.34,0.0,White,no
+data_0345,clean,30.714285714285726,64.62,1.0,Black or African American,no
+data_0347,clean,31.666666666666675,55.42,1.0,White,no
+data_0348,clean,19.966666666666654,68.46,1.0,White,no
+data_0358,clean,74.96190476190476,54.35,1.0,White,no
+data_0366,clean,13.742857142857146,76.32,0.0,White,no
+data_0368,clean,32.99047619047618,72.84,1.0,Asian,no
+data_0370,clean,52.69523809523808,60.32,0.0,Asian,no
+data_0374,clean,25.590476190476174,62.59,1.0,White,no
+data_0380,clean,73.12380952380953,69.27,1.0,Asian,no
+data_0381,clean,40.01904761904762,50.35,0.0,White,no
+data_0386,clean,57.847619047619034,70.17,1.0,Black or African American,no
+data_0390,clean,85.6047619047619,64.64,0.0,White,NA
+data_0397,clean,83.46666666666667,62.37,0.0,White,no
+data_0401,clean,26.623809523809516,57.78,0.0,White,no
+data_0405,clean,77.89047619047619,36.13,1.0,White,no
+data_0408,clean,34.98571428571429,63.73,1.0,White,no
+data_0410,clean,11.085714285714287,61.2,0.0,White,no
+data_0419,clean,37.023809523809526,83.17,0.0,White,no
+data_0423,clean,29.747619047619047,83.27,0.0,White,no
+data_0425,clean,80.6952380952381,67.72,0.0,White,no
+data_0453,clean,36.27619047619047,65.27,1.0,White,no
+data_0456,clean,88.42857142857142,44.38,1.0,Black or African American,no
+data_0461,clean,29.633333333333344,52.69,1.0,White,no
+data_0464,clean,54.800000000000004,63.0,1.0,White,no
+data_0474,clean,82.45238095238095,69.89,0.0,White,no
+data_0478,clean,68.9,66.5,1.0,White,no
+data_0480,clean,97.35714285714285,55.88,0.0,Asian,no
+data_0483,clean,39.95238095238095,73.12,1.0,White,no
+data_0484,clean,25.15238095238095,82.3,1.0,White,no
+data_0487,clean,34.019047619047626,75.62,0.0,White,no
+data_0488,clean,74.11904761904762,74.74,1.0,White,no
+data_0490,clean,46.652380952380945,68.06,0.0,Asian,no
+data_0493,clean,26.095238095238095,81.74,0.0,Black or African American,no
+data_0499,clean,18.542857142857137,78.41,1.0,White,no
+data_0501,clean,43.50000000000001,76.62,1.0,White,no
+data_0502,clean,52.09523809523808,60.24,1.0,White,no
+data_0508,clean,41.342857142857135,65.45,0.0,White,no
+data_0522,clean,47.49523809523809,67.54,1.0,White,no
+data_0528,clean,70.64285714285714,62.64,0.0,White,no
+data_0534,clean,48.75714285714285,50.94,1.0,Black or African American,no
+data_0538,clean,81.63333333333334,82.96,0.0,Black or African American,no
+data_0546,clean,33.74285714285714,82.63,1.0,Black or African American,no
+data_0553,clean,48.171428571428564,76.7,1.0,White,no
+data_0574,clean,75.71904761904761,62.92,0.0,White,NA
+data_0576,clean,78.21428571428571,55.19,0.0,White,no
+data_0581,clean,29.809523809523807,67.62,1.0,Black or African American,no
+data_0585,clean,32.63333333333334,63.48,1.0,White,no
+data_0586,clean,41.04285714285714,53.47,1.0,White,no
+data_0588,clean,21.404761904761894,83.0,0.0,White,no
+data_0592,clean,77.11904761904762,77.75,1.0,Asian,no
+data_0598,clean,56.5047619047619,63.05,1.0,White,no
+data_0605,clean,75.17619047619047,61.2,1.0,White,no
+data_0628,clean,47.88095238095238,62.1,1.0,Black or African American,no
+data_0633,clean,10.952380952380958,64.51,0.0,White,no
+data_0636,clean,67.24285714285713,30.99,0.0,White,no
+data_0651,clean,95.83333333333334,79.82,1.0,Black or African American,no
+data_0657,clean,45.14285714285714,59.35,1.0,White,no
+data_0663,clean,27.466666666666672,60.08,0.0,White,no
+data_0667,clean,45.49047619047618,43.99,0.0,Black or African American,no
+data_0675,clean,56.50952380952381,48.15,0.0,Black or African American,no
+data_0682,clean,26.66666666666666,77.41,0.0,White,no
+data_0690,clean,91.72380952380952,75.88,1.0,White,no
+data_0691,clean,38.95238095238095,58.47,1.0,Black or African American,no
+data_0694,clean,29.47142857142856,64.76,1.0,White,no
+data_0705,clean,78.7095238095238,58.04,0.0,White,no
+data_0706,clean,11.352380952380958,79.42,0.0,White,no
+data_0710,clean,75.79047619047618,52.89,0.0,Black or African American,no
+data_0713,clean,74.78571428571428,87.01,1.0,Black or African American,no
+data_0716,clean,13.495238095238093,33.24,1.0,White,no
+data_0725,clean,18.3047619047619,59.23,1.0,White,no
+data_0731,clean,7.657142857142851,83.39,0.0,White,no
+data_0734,clean,8.861904761904771,74.93,0.0,White,no
+data_0739,clean,98.42380952380952,43.6,0.0,White,no
+data_0740,clean,89.96666666666667,84.92,1.0,White,no
+data_0743,clean,76.73333333333333,43.49,0.0,Black or African American,no
+data_0745,clean,39.599999999999994,34.68,0.0,Asian,no
+data_0746,clean,2.804761904761899,51.37,1.0,White,no
+data_0751,clean,66.05238095238096,61.23,0.0,White,no
+data_0755,clean,12.161904761904763,62.08,1.0,White,yes
+data_0779,clean,88.3047619047619,57.1,0.0,White,no
+data_0781,clean,16.48571428571427,76.15,1.0,White,no
+data_0782,clean,42.690476190476176,76.4,0.0,White,no
+data_0783,clean,50.057142857142864,68.17,0.0,White,NA
+data_0788,clean,78.75714285714285,58.1,0.0,White,no
+data_0789,clean,46.752380952380946,83.21,0.0,White,no
+data_0817,clean,68.22380952380954,65.5,0.0,White,no
+data_0823,clean,29.495238095238097,68.07,0.0,White,no
+data_0832,clean,89.2,62.73,1.0,White,no
+data_0860,clean,32.1047619047619,67.3,0.0,Asian,no
+data_0861,clean,73.12380952380953,78.93,0.0,White,no
+data_0871,clean,10.019047619047605,71.56,1.0,White,no
+data_0882,clean,35.94285714285714,56.57,1.0,White,no
+data_0892,clean,66.78095238095239,26.32,1.0,White,no
+data_0903,clean,93.62857142857143,58.27,1.0,White,no
+data_0909,clean,32.14285714285715,74.04,1.0,White,no
+data_0912,clean,69.16666666666667,58.27,0.0,Asian,no
+data_0924,clean,80.34761904761905,61.64,0.0,White,no
+data_0926,clean,68.81904761904762,76.61,0.0,White,no
+data_0927,clean,49.06190476190476,72.79,1.0,White,no
+data_0946,clean,48.6,75.31,0.0,White,no
+data_0953,clean,77.1952380952381,66.51,1.0,White,no
+data_0956,clean,24.928571428571423,56.82,0.0,White,no
+data_0962,clean,51.042857142857144,76.19,0.0,White,no
+data_0964,clean,75.13333333333333,34.5,1.0,Asian,no
+data_0967,clean,93.71904761904763,63.68,1.0,White,no
+data_0982,clean,41.78571428571429,76.46,0.0,White,no
+data_0990,clean,66.1857142857143,64.71,0.0,Black or African American,no
+data_0994,clean,60.62857142857143,35.01,1.0,Black or African American,no
+data_0004,repeat,34.99642857142856,35.36,0.0,White,no
+data_0036,repeat,46.56428571428572,72.39,0.0,White,no
+data_0048,repeat,42.714285714285715,58.25,1.0,White,no
+data_0049,repeat,10.31428571428572,69.81,0.0,White,no
+data_0051,repeat,40.06071428571428,36.08,1.0,Black or African American,no
+data_0060,repeat,22.532142857142865,42.66,0.0,Asian,no
+data_0061,repeat,81.175,75.24,1.0,White,no
+data_0069,repeat,39.99999999999999,64.3,0.0,White,no
+data_0083,repeat,40.05000000000001,71.05,0.0,Asian,no
+data_0085,repeat,36.93928571428572,64.76,0.0,White,no
+data_0087,repeat,41.510714285714286,59.45,0.0,Black or African American,no
+data_0096,repeat,24.19285714285714,59.25,0.0,White,no
+data_0102,repeat,35.89642857142857,60.52,1.0,Black or African American,no
+data_0110,repeat,18.989285714285707,55.22,1.0,White,no
+data_0116,repeat,39.07857142857143,70.33,1.0,White,no
+data_0120,repeat,29.000000000000004,62.66,0.0,White,no
+data_0125,repeat,36.12857142857142,41.92,1.0,White,no
+data_0127,repeat,70.85357142857143,72.64,1.0,White,no
+data_0134,repeat,42.92857142857144,56.6,0.0,White,no
+data_0140,repeat,54.71785714285714,61.01,0.0,White,no
+data_0147,repeat,25.735714285714284,77.64,0.0,White,no
+data_0154,repeat,31.36428571428572,72.58,1.0,White,no
+data_0158,repeat,26.87857142857143,64.37,1.0,White,no
+data_0159,repeat,26.150000000000006,45.32,0.0,White,no
+data_0168,repeat,33.51785714285713,69.8,1.0,White,no
+data_0181,repeat,83.43214285714285,53.92,1.0,White,no
+data_0182,repeat,63.18214285714285,71.64,1.0,White,no
+data_0199,repeat,19.314285714285706,53.46,0.0,Asian,no
+data_0207,repeat,31.47857142857142,30.42,1.0,White,no
+data_0214,repeat,19.71785714285714,80.79,1.0,White,no
+data_0241,repeat,63.574999999999996,66.72,1.0,White,no
+data_0249,repeat,15.474999999999994,79.02,0.0,Black or African American,no
+data_0251,repeat,34.61785714285715,67.78,0.0,Asian,no
+data_0274,repeat,33.72857142857143,62.84,0.0,White,no
+data_0285,repeat,32.932142857142864,63.84,0.0,White,no
+data_0306,repeat,72.41071428571428,77.83,1.0,White,no
+data_0322,repeat,18.946428571428577,78.15,0.0,White,no
+data_0323,repeat,43.46071428571429,74.63,1.0,White,no
+data_0325,repeat,23.417857142857134,49.78,0.0,White,no
+data_0333,repeat,27.73214285714285,69.74,1.0,White,no
+data_0336,repeat,41.99285714285714,68.05,0.0,Black or African American,no
+data_0343,repeat,19.864285714285714,59.34,0.0,White,no
+data_0345,repeat,24.675000000000004,64.62,1.0,Black or African American,no
+data_0347,repeat,26.339285714285733,55.42,1.0,White,no
+data_0348,repeat,15.110714285714288,68.46,1.0,White,no
+data_0358,repeat,58.239285714285714,54.35,1.0,White,no
+data_0366,repeat,18.08214285714285,76.32,0.0,White,no
+data_0368,repeat,41.77142857142857,72.84,1.0,Asian,no
+data_0370,repeat,43.164285714285725,60.32,0.0,Asian,no
+data_0374,repeat,22.446428571428555,62.59,1.0,White,no
+data_0380,repeat,33.06428571428571,69.27,1.0,Asian,no
+data_0381,repeat,28.1,50.35,0.0,White,no
+data_0386,repeat,56.582142857142856,70.17,1.0,Black or African American,no
+data_0390,repeat,78.37142857142857,64.64,0.0,White,NA
+data_0397,repeat,41.46785714285714,62.37,0.0,White,no
+data_0401,repeat,33.11071428571428,57.78,0.0,White,no
+data_0405,repeat,69.7642857142857,36.13,1.0,White,no
+data_0408,repeat,41.542857142857144,63.73,1.0,White,no
+data_0410,repeat,22.185714285714287,61.2,0.0,White,no
+data_0419,repeat,25.160714285714292,83.17,0.0,White,no
+data_0423,repeat,30.485714285714273,83.27,0.0,White,no
+data_0425,repeat,52.02142857142857,67.72,0.0,White,no
+data_0453,repeat,23.517857142857146,65.27,1.0,White,no
+data_0456,repeat,58.00357142857142,44.38,1.0,Black or African American,no
+data_0461,repeat,21.685714285714287,52.69,1.0,White,no
+data_0464,repeat,21.810714285714294,63.0,1.0,White,no
+data_0474,repeat,49.26785714285714,69.89,0.0,White,no
+data_0478,repeat,61.20714285714285,66.5,1.0,White,no
+data_0480,repeat,89.80714285714286,55.88,0.0,Asian,no
+data_0483,repeat,21.967857142857138,73.12,1.0,White,no
+data_0484,repeat,36.17857142857142,82.3,1.0,White,no
+data_0487,repeat,26.51785714285715,75.62,0.0,White,no
+data_0488,repeat,70.525,74.74,1.0,White,no
+data_0490,repeat,31.246428571428563,68.06,0.0,Asian,no
+data_0493,repeat,31.19642857142856,81.74,0.0,Black or African American,no
+data_0499,repeat,23.42142857142857,78.41,1.0,White,no
+data_0501,repeat,36.86071428571428,76.62,1.0,White,no
+data_0502,repeat,38.38214285714285,60.24,1.0,White,no
+data_0508,repeat,43.739285714285714,65.45,0.0,White,no
+data_0522,repeat,50.21071428571429,67.54,1.0,White,no
+data_0528,repeat,74.38571428571427,62.64,0.0,White,no
+data_0534,repeat,38.90714285714285,50.94,1.0,Black or African American,no
+data_0538,repeat,83.76071428571429,82.96,0.0,Black or African American,no
+data_0546,repeat,36.621428571428574,82.63,1.0,Black or African American,no
+data_0553,repeat,57.93571428571429,76.7,1.0,White,no
+data_0574,repeat,64.94642857142857,62.92,0.0,White,NA
+data_0576,repeat,64.99642857142858,55.19,0.0,White,no
+data_0581,repeat,34.44642857142858,67.62,1.0,Black or African American,no
+data_0585,repeat,39.17142857142856,63.48,1.0,White,no
+data_0586,repeat,34.38928571428571,53.47,1.0,White,no
+data_0588,repeat,20.035714285714302,83.0,0.0,White,no
+data_0592,repeat,55.82857142857143,77.75,1.0,Asian,no
+data_0598,repeat,38.44642857142857,63.05,1.0,White,no
+data_0605,repeat,41.510714285714286,61.2,1.0,White,no
+data_0628,repeat,22.878571428571426,62.1,1.0,Black or African American,no
+data_0633,repeat,21.471428571428575,64.51,0.0,White,no
+data_0636,repeat,48.92142857142857,30.99,0.0,White,no
+data_0651,repeat,83.05714285714285,79.82,1.0,Black or African American,no
+data_0657,repeat,46.289285714285725,59.35,1.0,White,no
+data_0663,repeat,33.735714285714295,60.08,0.0,White,no
+data_0667,repeat,30.014285714285716,43.99,0.0,Black or African American,no
+data_0675,repeat,52.46428571428572,48.15,0.0,Black or African American,no
+data_0682,repeat,34.32142857142857,77.41,0.0,White,no
+data_0690,repeat,71.79285714285714,75.88,1.0,White,no
+data_0691,repeat,25.19285714285713,58.47,1.0,Black or African American,no
+data_0694,repeat,42.35,64.76,1.0,White,no
+data_0705,repeat,51.09285714285714,58.04,0.0,White,no
+data_0706,repeat,17.421428571428578,79.42,0.0,White,no
+data_0710,repeat,80.43571428571428,52.89,0.0,Black or African American,no
+data_0713,repeat,53.25714285714286,87.01,1.0,Black or African American,no
+data_0716,repeat,29.614285714285714,33.24,1.0,White,no
+data_0725,repeat,35.28571428571428,59.23,1.0,White,no
+data_0731,repeat,16.403571428571418,83.39,0.0,White,no
+data_0734,repeat,16.603571428571428,74.93,0.0,White,no
+data_0739,repeat,76.13928571428572,43.6,0.0,White,no
+data_0740,repeat,84.18571428571428,84.92,1.0,White,no
+data_0743,repeat,31.960714285714285,43.49,0.0,Black or African American,no
+data_0745,repeat,38.75357142857142,34.68,0.0,Asian,no
+data_0746,repeat,15.257142857142858,51.37,1.0,White,no
+data_0751,repeat,32.696428571428584,61.23,0.0,White,no
+data_0755,repeat,13.171428571428557,62.08,1.0,White,yes
+data_0779,repeat,61.43571428571428,57.1,0.0,White,no
+data_0781,repeat,22.003571428571423,76.15,1.0,White,no
+data_0782,repeat,45.103571428571435,76.4,0.0,White,no
+data_0783,repeat,36.41428571428571,68.17,0.0,White,NA
+data_0788,repeat,29.560714285714283,58.1,0.0,White,no
+data_0789,repeat,35.28214285714286,83.21,0.0,White,no
+data_0817,repeat,52.08928571428571,65.5,0.0,White,no
+data_0823,repeat,43.39999999999999,68.07,0.0,White,no
+data_0832,repeat,65.75714285714285,62.73,1.0,White,no
+data_0860,repeat,6.314285714285706,67.3,0.0,Asian,no
+data_0861,repeat,48.88928571428571,78.93,0.0,White,no
+data_0871,repeat,23.475,71.56,1.0,White,no
+data_0882,repeat,30.464285714285722,56.57,1.0,White,no
+data_0892,repeat,34.514285714285705,26.32,1.0,White,no
+data_0903,repeat,77.125,58.27,1.0,White,no
+data_0909,repeat,8.153571428571427,74.04,1.0,White,no
+data_0912,repeat,67.73214285714286,58.27,0.0,Asian,no
+data_0924,repeat,40.074999999999996,61.64,0.0,White,no
+data_0926,repeat,45.78214285714285,76.61,0.0,White,no
+data_0927,repeat,45.53214285714285,72.79,1.0,White,no
+data_0946,repeat,38.849999999999994,75.31,0.0,White,no
+data_0953,repeat,68.02142857142857,66.51,1.0,White,no
+data_0956,repeat,33.40714285714286,56.82,0.0,White,no
+data_0962,repeat,50.32857142857142,76.19,0.0,White,no
+data_0964,repeat,63.24642857142857,34.5,1.0,Asian,no
+data_0967,repeat,73.54642857142856,63.68,1.0,White,no
+data_0982,repeat,35.13928571428572,76.46,0.0,White,no
+data_0990,repeat,52.17142857142857,64.71,0.0,Black or African American,no
+data_0994,repeat,50.74642857142857,35.01,1.0,Black or African American,no

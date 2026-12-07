@@ -40,5 +40,5 @@
   "SiiShiftClinYoung": "0.771",
   "SiiFairMaxGap": "0.218 (race)",
   "SiiFairMinP": "0.007 (race; range 0.006--0.018 over seeds)",
-  "SiiSexNote": "Sex could not be audited in these runs because the sex field was not extracted from the data files; the corrected extraction and a re-audit that needs no retraining are included in the repository."
+  "SiiSexNote": "By sex, false-alert rates on clean scans were 0.171 in female and 0.157 in male patients (median $p$ = 0.830 over runs)."
 }

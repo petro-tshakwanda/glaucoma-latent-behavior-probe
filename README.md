@@ -32,7 +32,8 @@ python scripts/run_study.py --study 2 --profile full --data-dir data/harvard_gdp
 src/glaucoma_probe/   config, data, preprocess, model, probe (BIS), perturb, evaluate
 scripts/              run_study.py (runner); stages 01-12; 13 sex/demographic re-audit; 14 Study 3; 15 example manifests
 configs/              default.yaml (Study 1), study2.yaml, smoke_*.yaml (offline tests)
-reference_results/    Study 1 metrics + tolerances; study2_colab/ = Study 2 results reported in the paper
+reference_results/    Study 1 metrics + tolerances; study1_colab/ (reproduction), study2_colab/ (Study 2 results in the paper),
+                      study3_rehearsal_simulated/ (workflow test on simulated data)
 notebooks/            colab_run_pipeline.ipynb (comprehensive Colab runner); executed Study 1 notebook
 paper/                LaTeX source (MDPI); paper/generated/ is written by the Study 2 aggregation
 tests/                unit tests and end-to-end synthetic smoke tests (Study 1 and Study 2)

@@ -1,0 +1,37 @@
+{
+  "counts": [
+    {
+      "glaucoma": 0,
+      "n": 83,
+      "split": "test"
+    },
+    {
+      "glaucoma": 1,
+      "n": 67,
+      "split": "test"
+    },
+    {
+      "glaucoma": 0,
+      "n": 390,
+      "split": "train"
+    },
+    {
+      "glaucoma": 1,
+      "n": 310,
+      "split": "train"
+    },
+    {
+      "glaucoma": 0,
+      "n": 84,
+      "split": "val"
+    },
+    {
+      "glaucoma": 1,
+      "n": 66,
+      "split": "val"
+    }
+  ],
+  "split_source": "stratified_70_15_15",
+  "target_column": "glaucoma",
+  "train_stratum": "all"
+}

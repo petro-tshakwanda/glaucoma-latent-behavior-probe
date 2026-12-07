@@ -1,4 +1,5 @@
 attribute,test,p_value,groups
+sex,chi-square,0.1443194257298669,2
 race,chi-square,0.6603958192812862,3
-ethnicity,Fisher exact,1.0,2
+ethnicity,chi-square,0.44830997803542694,3
 age_group,chi-square,0.16853150527293317,3

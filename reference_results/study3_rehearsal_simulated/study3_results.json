@@ -1,0 +1,40 @@
+{
+  "n_scans": 200,
+  "n_eyes": 40,
+  "n_patients": 40,
+  "eyes_with_3plus_visits": 40,
+  "alert_rate_all_scans": 0.135,
+  "auroc_external_vs_development_bis": 0.8223333333333334,
+  "median_bis_first_visit": 20.9,
+  "external_clinical": {
+    "roc_auc": 0.9359999999999999,
+    "sensitivity_recall": 0.9333333333333333,
+    "specificity": 0.88,
+    "balanced_accuracy": 0.9066666666666667,
+    "ece_10_bins": 0.279530655341973,
+    "n": 40,
+    "roc_auc_ci95": [
+      0.8400700592510937,
+      1.0
+    ]
+  },
+  "device_change": {
+    "n_change_visits": 14,
+    "auroc_bis_risk": 0.9951076320939335,
+    "auroc_change_risk": 0.9907045009784735,
+    "alert_rate_change_visits": 0.8571428571428571,
+    "alert_rate_same_device_visits": 0.0136986301369863
+  },
+  "progression": {
+    "n_progressing_eyes": 10,
+    "n_stable_eyes": 30,
+    "eye_alert_rate_progressing": 0.5,
+    "eye_alert_rate_stable": 0.4666666666666667,
+    "auroc_max_change_risk_progressing_vs_stable": 0.5466666666666666,
+    "auroc_probability_slope_progressing_vs_stable": 0.6733333333333333
+  },
+  "thresholds": {
+    "warning": 11.924642857142851,
+    "critical": 9.273392857142854
+  }
+}
