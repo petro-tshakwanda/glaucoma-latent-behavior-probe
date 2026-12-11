@@ -52,6 +52,7 @@ ACCEPT_LICENSE = True          # after reading the licence
 RUN_STUDY_1 = True             # reference run
 STUDY_2_PROFILE = 'full'       # 'full', 'quick' or 'none' (finished runs are reused)
 REAUDIT_SEX = True             # adds sex to the subgroup audit of all runs
+RUN_REVIEW_ANALYSES = True     # Sections 2.10/3.9 (CPU, re-uses saved latents, no retraining)
 STUDY_3_REHEARSAL = True       # rehearses Study 3 on SIMULATED example data (workflow test only)
 STUDY_3_REPEATS_CSV = ''       # your real repeat-scan manifest (see Section C)
 STUDY_3_LONGITUDINAL_CSV = ''  # your real longitudinal / external manifest (see Section C)
@@ -66,19 +67,20 @@ STUDY_3_RUN = 'resnet50_seed2026'
 | 2 | mount Google Drive | `Mounted at /content/drive` |
 | 3 | clone / update the repository | latest commit printed |
 | 4 | TensorFlow 2.20.0 (restart once if asked: Runtime → Restart session → Run all) | GPU listed |
-| 5 | unit tests | `13 passed` |
+| 5 | unit tests | `15 passed` (or more) |
 | 6 | Harvard-GDP maps (downloaded once, cached in Drive) | `RNFLT maps available: 1000` |
 | 7 | Study 1 | run summary + comparison with the paper's values |
 | 8 | Study 2 (skips finished runs) | `Aggregated 9 runs` |
 | 9 | sex re-audit | raw sex values, `sex counts: {'female': …, 'male': …}`, updated fairness table |
-| 10 | Study 3: rehearsal and/or your real manifests | `site_calibration.json`, `study3_results.json`, review queue |
-| 11 | paper assets + **`MyDrive/glaucoma-probe/comprehensive_results.zip`** | `Wrote …` |
+| 10 | review analyses: PCA dimension, observability, alert policy with CIs, timing, entropy recalibration, architecture profile, aggregation (2–5 min per run, CPU) | a table per run, then the content of `review_macros.tex` |
+| 11 | Study 3: rehearsal and/or your real manifests | `site_calibration.json`, `study3_results.json`, review queue |
+| 12 | paper assets + **`MyDrive/glaucoma-probe/comprehensive_results.zip`** | `Wrote …` |
 
 Disconnected? Reconnect and **Run all** again with the same options.
 
 ### A4. Update the manuscript  🌐 BROWSER (Overleaf)
 
-Replace the repository's `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`, zip `paper/`, upload it to Overleaf (**New project → Upload project**) and recompile. Send `comprehensive_results.zip` to the corresponding author for the text update (e.g. the sex results enter the paper automatically through `\SiiSexNote`).
+Replace the repository's `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`, zip `paper/`, upload it to Overleaf (**New project → Upload project**) and recompile. Send `comprehensive_results.zip` to the corresponding author for the text update (e.g. the sex results enter the paper automatically through `\SiiSexNote`, and the review analyses through `generated/review_macros.tex` and the `tab_rv_*`/`fig_rv_*` files).
 
 ---
 
@@ -100,7 +102,7 @@ py -3.12 -m venv .venv
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-windows.txt
-python -m pytest -q -m "not slow"                                   # 13 passed
+python -m pytest -q -m "not slow"                                   # 15 passed
 huggingface-cli login                                               # optional
 python scripts\01_download_data.py --data-dir data\harvard_gdp --accept-license
 python scripts\run_study.py --study 1 --data-dir data\harvard_gdp --out runs --accept-license
@@ -112,6 +114,14 @@ Copy your Study 2 runs from Google Drive (`MyDrive/glaucoma-probe/runs/study2`) 
 python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp --show-sex-values
 python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp
 python scripts\13_refresh_demographics.py --study-root runs --data-dir data\harvard_gdp --no-aggregate   # Study 1 run
+```
+
+Review analyses (CPU only, no data needed: they re-use the latents saved in each run folder):
+
+```powershell
+python scripts\16_review_analyses.py --run-dir runs\study1_reference
+Get-ChildItem runs\study2 -Directory | Where-Object { Test-Path "$($_.FullName)\latents\stress_latents.npz" } | ForEach-Object { python scripts\16_review_analyses.py --run-dir $_.FullName }
+python scripts\17_aggregate_review.py --study1 runs\study1_reference --study2-root runs\study2
 ```
 
 ### B-2. WSL2 + NVIDIA GPU  🪟 POWERSHELL (Administrator), then 🐧 UBUNTU (WSL)
@@ -128,6 +138,8 @@ nvidia-smi && python -m pytest -q -m "not slow"
 python scripts/run_study.py --study 1 --data-dir data/harvard_gdp --out runs --accept-license
 python scripts/run_study.py --study 2 --profile full --data-dir data/harvard_gdp --out runs --accept-license
 python scripts/13_refresh_demographics.py --study-root runs/study2 --data-dir data/harvard_gdp
+for rd in runs/study1_reference runs/study2/*/; do python scripts/16_review_analyses.py --run-dir "$rd"; done
+python scripts/17_aggregate_review.py --study1 runs/study1_reference --study2-root runs/study2
 ```
 
 Results: `\\wsl$\Ubuntu-24.04\home\<user>\glaucoma-latent-behavior-probe\runs` in File Explorer.
@@ -158,7 +170,7 @@ Study 3 needs data that no public dataset provides (Section 4.5 of the paper): r
 
 `device` (a change within an eye marks a device-change visit), `glaucoma` (reference diagnosis), `progression` (confirmed eye-level progression), `quality_flag` and `signal_strength` are optional; include what the site has.
 
-### C2. Run  ☁️ COLAB (cell 10, set the CSV paths in cell 1) or 🪟 POWERSHELL / 🐧 UBUNTU
+### C2. Run  ☁️ COLAB (cell 11, set the CSV paths in cell 1) or 🪟 POWERSHELL / 🐧 UBUNTU
 
 ```bash
 RUN=runs/study2/resnet50_seed2026
@@ -202,6 +214,8 @@ See [docs/RELEASE.md](docs/RELEASE.md).
 | Slow download / HTTP 429 | Add `HF_TOKEN` (Colab) or `huggingface-cli login`; or download `Dataset/dataset.zip` in the browser and pass `--archive`. |
 | Sex counts all unknown | Cell 9 needs internet for the metadata table; run `--show-sex-values` and check the field names it prints. |
 | Colab disconnected | Reconnect, **Run all** with the same options. |
+| Cell 10: `skip (no saved latents)` | That run folder lacks `latents/` (e.g. copied without it); re-run the run with `run_study.py`, or copy the full folder from Drive. |
+| Cell 10: out of memory | Use a High-RAM runtime, or run `16_review_analyses.py` with `--dims 16,48,128,none`. |
 | PowerShell: scripts disabled | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
 | WSL: no GPU | Update the Windows NVIDIA driver, `wsl --update`, reopen Ubuntu. |
 | Study 3: `Need repeat scans from at least 10 patients` | Add more repeat sessions; recalibration needs ≥ 10 patients (≥ 50 recommended). |

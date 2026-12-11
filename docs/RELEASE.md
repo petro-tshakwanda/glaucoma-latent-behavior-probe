@@ -1,62 +1,76 @@
-# Updating GitHub and creating the archived release (Zenodo DOI)
+# Updating GitHub and creating an archived release (Zenodo DOI)
 
-Run these once, in order. 🪟 = Windows 11 PowerShell, 🌐 = browser.
+🪟 = Windows 11 PowerShell, ☁️ = Google Colab, 🌐 = browser. Replace `C:\glaucoma-latent-behavior-probe` by the folder of your local clone.
 
-## 1. Update the GitHub repository  🪟
+## 1. Put the new code on GitHub  🪟
+
+The Colab notebook downloads the code from GitHub, so this comes first.
 
 ```powershell
-# one-time tools (skip if installed)
-winget install -e --id Git.Git
-winget install -e --id GitHub.cli
-# reopen PowerShell
-gh auth login                                   # GitHub.com > HTTPS > login with browser
-
-# go to your local clone (or clone it first)
-cd $HOME\Documents
-if (-not (Test-Path glaucoma-latent-behavior-probe)) { gh repo clone petro-tshakwanda/glaucoma-latent-behavior-probe }
-cd glaucoma-latent-behavior-probe
-git pull
-
-# copy in the new version: extract the delivered glaucoma-latent-behavior-probe.zip somewhere else,
-# then mirror it over the clone (keeps the .git folder)
+cd C:\glaucoma-latent-behavior-probe
+git pull                                            # bring in anything already on GitHub
+git status                                          # commit or back up local changes first
+Remove-Item $HOME\Downloads\gp_new -Recurse -Force -ErrorAction SilentlyContinue
 Expand-Archive $HOME\Downloads\glaucoma-latent-behavior-probe.zip -DestinationPath $HOME\Downloads\gp_new -Force
 robocopy $HOME\Downloads\gp_new\glaucoma-latent-behavior-probe . /MIR /XD .git .venv data runs
 git add -A
-git status                                      # review the changes
-git commit -m "v1.1.0: Study 2 results, sex re-audit, Study 3 real-data toolkit, comprehensive Colab notebook"
+git status                                          # review
+git commit -m "v1.2.0: review analyses (PCA dimension, observability, alert policy, timing, calibration), revised manuscript"
 git push origin main
 ```
 
-`robocopy /MIR` exit codes 0–7 mean success.
+`robocopy /MIR` deletes files that are not in the zip (except `.git`, `.venv`, `data`, `runs`); exit codes 0–7 mean success.
 
-## 2. Connect Zenodo (one time)  🌐
+## 2. Run the new analyses  ☁️
 
-1. Sign in at <https://zenodo.org> with **Log in with GitHub**.
-2. Open <https://zenodo.org/account/settings/github/>, find `petro-tshakwanda/glaucoma-latent-behavior-probe` and switch it **On**.
-   (The repository's `.zenodo.json` supplies title, authors, affiliations, licence and keywords.)
+Open `notebooks/colab_run_pipeline.ipynb` from GitHub in Colab, keep the options of cell 1 (`RUN_REVIEW_ANALYSES = True`) and **Runtime → Run all**. Finished runs are reused; cell 10 adds `review/` to every run folder in Drive and writes the review tables and figures. Download `MyDrive/glaucoma-probe/comprehensive_results.zip` and the folder `MyDrive/glaucoma-probe/paper_generated`.
 
-## 3. Create the release  🪟
+## 3. Archive the results in the repository  🪟
 
 ```powershell
-git tag -a v1.1.0 -m "Release accompanying the Diagnostics submission"
-git push origin v1.1.0
-gh release create v1.1.0 --title "v1.1.0 - Diagnostics submission" --notes "Code, configurations, Study 1 and Study 2 results, Study 3 toolkit and reproduction guides."
-```
-
-Within minutes Zenodo archives the release and mints two DOIs: a **version DOI** (this release) and a **concept DOI** (all versions). Find them at <https://zenodo.org/account/settings/github/> → the repository → the release, or on the Zenodo record page.
-
-## 4. Put the DOI everywhere  🪟
-
-Replace `10.5281/zenodo.XXXXXXX` by your **version DOI** in:
-
-```powershell
-(Get-Content paper\manuscript.tex) -replace '10\.5281/zenodo\.XXXXXXX', '10.5281/zenodo.1234567' | Set-Content paper\manuscript.tex
-(Get-Content CITATION.cff) -replace '10\.5281/zenodo\.XXXXXXX', '10.5281/zenodo.1234567' | Set-Content CITATION.cff
-(Get-Content README.md) -replace '10\.5281/zenodo\.XXXXXXX', '10.5281/zenodo.1234567' | Set-Content README.md
-git commit -am "Add Zenodo DOI"
+cd C:\glaucoma-latent-behavior-probe
+Remove-Item $HOME\Downloads\cr -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive $HOME\Downloads\comprehensive_results.zip -DestinationPath $HOME\Downloads\cr -Force
+robocopy $HOME\Downloads\cr\runs\study1_reference\review reference_results\study1_colab\review /E
+Get-ChildItem $HOME\Downloads\cr\runs\study2 -Directory | ForEach-Object {
+  if (Test-Path "$($_.FullName)\review") { robocopy "$($_.FullName)\review" "reference_results\study2_colab\$($_.Name)\review" /E }
+}
+Expand-Archive $HOME\Downloads\paper_generated*.zip -DestinationPath $HOME\Downloads\pg -Force
+Copy-Item $HOME\Downloads\pg\paper_generated\* paper\generated\ -Force
+git add -A
+git commit -m "Review-analysis results (Study 1 and Study 2)"
 git push origin main
 ```
 
-(Use your real number instead of 1234567.) Recompile the manuscript on Overleaf. A DOI badge for the README is shown on the Zenodo record page (Markdown snippet under "DOI badge").
+If the extracted Drive folder has no `paper_generated` subfolder, use `$HOME\Downloads\pg\*`.
 
-Optional: tick **Reserve DOI** when creating a Zenodo *upload* manually if you need the DOI before releasing; the GitHub route above does not need it.
+## 4. Zenodo (one time)  🌐
+
+Sign in at <https://zenodo.org> with **Log in with GitHub**, open <https://zenodo.org/account/settings/github/> and check that `petro-tshakwanda/glaucoma-latent-behavior-probe` is switched **On** (it already is if v1.1.0 was archived).
+
+## 5. Create the release  🪟
+
+```powershell
+git tag -a v1.2.0 -m "Revised manuscript: review analyses"
+git push origin v1.2.0
+gh release create v1.2.0 --title "v1.2.0 - review analyses" --notes "Adds scripts 16-17 (PCA dimension, observability, alert-policy false alerts with CIs, timing, entropy recalibration, architecture profile, aggregation), their results and the revised manuscript."
+```
+
+Zenodo adds the release as a **new version** of the existing record and mints a new **version DOI**; the **concept DOI** (all versions) stays the same. Both are shown on the record page (<https://doi.org/10.5281/zenodo.24913141> → "Versions").
+
+## 6. Cite the new version  🪟
+
+The paper should cite the version that contains the reported analyses (v1.2.0):
+
+```powershell
+$old = '10.5281/zenodo.24913141'
+$new = '10.5281/zenodo.NNNNNNNN'                     # the v1.2.0 version DOI from Zenodo
+foreach ($f in 'paper\manuscript.tex','CITATION.cff','README.md') {
+  (Get-Content $f -Raw) -replace [regex]::Escape($old), $new | Set-Content $f -NoNewline
+}
+Select-String -Path paper\manuscript.tex,CITATION.cff,README.md -Pattern 'zenodo'
+git commit -am "Cite Zenodo v1.2.0"
+git push origin main
+```
+
+In `README.md`, keep the v1.1.0 DOI on its own line if you want both listed. Recompile the manuscript on Overleaf (zip `paper\`, **New project → Upload project**).
