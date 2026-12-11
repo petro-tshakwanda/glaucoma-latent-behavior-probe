@@ -370,3 +370,34 @@ def aggregation_comparison(scores, probe, val, val_bis):
         rows.append({"aggregation": name, "roc_auc": safe_auc(y, r), "sens_at_5fpr": sensitivity_at_fpr(y, r),
                      "far_at_10pct_target": float(np.mean(r[nom] > thr)), "sens_at_10pct_target": float(np.mean(r[~nom] > thr))})
     return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------ I: quality risk as a separate alert rule
+def quality_rule(scores, probe, val, val_bis, target=0.10, quality_budgets=(0.025, 0.05), iters=1000, seed=2026):
+    """Flag an acquisition if BIS < tau_b OR quality risk > tau_q. tau_q is the (1 - budget) quantile of the nominal
+    validation quality risk; tau_b is then the largest BIS threshold whose combined nominal validation FAR stays <= target.
+    Evaluated on test follow-ups (nominal and technical), against the BIS alone at the same target."""
+    qv = np.concatenate([probe.component_risks(val["clean_latents"], val["clean_quality"])["quality_risk"].to_numpy(),
+                         probe.component_risks(val["repeat_latents"], val["repeat_quality"])["quality_risk"].to_numpy()])
+    m = eval_mask(scores)
+    ev = scores[m].reset_index(drop=True)
+    nom, pert = (ev.is_anomaly == 0).to_numpy(), (ev.is_anomaly == 1).to_numpy()
+    pid = ev.patient_id.astype(str).to_numpy()
+    fams = sorted(ev.loc[pert, "corruption"].unique())
+    rules = {"BIS alone": (float(np.quantile(val_bis, target)), np.inf)}
+    for b in quality_budgets:
+        tq = float(np.quantile(qv, 1 - b))
+        cand = np.sort(np.unique(val_bis))
+        ok = [t for t in cand if np.mean((val_bis < t) | (qv > tq)) <= target]
+        rules[f"BIS or quality ({100 * b:g}% of budget to quality)"] = (max(ok) if ok else -np.inf, tq)
+    rows = []
+    for name, (tb, tq) in rules.items():
+        flag = (ev.bis.to_numpy() < tb) | (ev.quality_risk.to_numpy() > tq)
+        far, flo, fhi = _cluster_rate_ci(flag[nom], pid[nom], iters, seed)
+        row = {"rule": name, "bis_threshold": tb, "quality_threshold": tq if np.isfinite(tq) else np.nan,
+               "val_far": float(np.mean((val_bis < tb) | (qv > tq))), "far": far, "far_ci_low": flo, "far_ci_high": fhi,
+               "sensitivity": float(flag[pert].mean())}
+        for f in fams:
+            row[f"sens_{f}"] = float(flag[pert & (ev.corruption == f).to_numpy()].mean())
+        rows.append(row)
+    return pd.DataFrame(rows)

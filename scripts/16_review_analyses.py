@@ -24,6 +24,7 @@ from glaucoma_probe.utils import load_json, save_json, save_table  # noqa: E402
 p = base_parser(__doc__)
 p.add_argument("--dims", default="8,16,32,48,64,128,256,none", help="PCA dimensions to test ('none' = no PCA)")
 p.add_argument("--bootstrap", type=int, default=1000)
+p.add_argument("--only", choices=["quality_rule"], default=None, help="run only this analysis (results of the others are kept)")
 a = p.parse_args()
 cfg, d = setup(a)
 out = d.root / "review"
@@ -42,6 +43,11 @@ val_bis = np.load(d.probe / "validation_nominal_bis.npy")
 cal = load_json(d.root / "calibration.json")
 vp = d.metrics / "clinical_val_predictions.csv"
 val_pred = pd.read_csv(vp) if vp.exists() else None
+
+save_table(R.quality_rule(scores, probe, val, val_bis, target=cfg.warning_nominal_fpr, iters=a.bootstrap, seed=cfg.seed), out / "quality_rule.csv")
+print(pd.read_csv(out / "quality_rule.csv").round(3).to_string(), flush=True)
+if a.only == "quality_rule":
+    print(f"Quality-rule analysis written to {out}"); raise SystemExit(0)
 
 dims = tuple(None if x.strip().lower() == "none" else int(x) for x in a.dims.split(","))
 pca_tab, kept = R.pca_dimension_sensitivity(cfg, probe, scores, stress_lat, train, val, dims)

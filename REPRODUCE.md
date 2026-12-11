@@ -124,6 +124,8 @@ Get-ChildItem runs\study2 -Directory | Where-Object { Test-Path "$($_.FullName)\
 python scripts\17_aggregate_review.py --study1 runs\study1_reference --study2-root runs\study2
 ```
 
+Runs analysed with an earlier version only need the new quality-rule analysis: add `--only quality_rule` to the `16_review_analyses.py` commands (about 1 min per run).
+
 ### B-2. WSL2 + NVIDIA GPU  🪟 POWERSHELL (Administrator), then 🐧 UBUNTU (WSL)
 
 ```powershell

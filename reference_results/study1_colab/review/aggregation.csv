@@ -1,0 +1,3 @@
+aggregation,roc_auc,sens_at_5fpr,far_at_10pct_target,sens_at_10pct_target
+weighted mean (BIS),0.868623148148148,0.6538888888888889,0.13,0.7505555555555555
+maximum component risk,0.9016787037037036,0.5361111111111111,0.28,0.9122222222222223

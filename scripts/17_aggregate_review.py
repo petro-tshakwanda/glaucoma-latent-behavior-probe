@@ -22,9 +22,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 GEN = ROOT / "paper" / "generated"
-TABLES = ["tab_rv_pca", "tab_rv_observability", "tab_rv_far", "tab_rv_quality", "tab_rv_timing", "tab_rv_entropy", "tab_rv_arch"]
+TABLES = ["tab_rv_qrule", "tab_rv_pca", "tab_rv_observability", "tab_rv_far", "tab_rv_quality", "tab_rv_timing", "tab_rv_entropy", "tab_rv_arch"]
 FIGS = ["fig_rv_pca", "fig_rv_observability"]
-MACROS = ["RvPcaNote", "RvDriftNote", "RvPolicyNote", "RvEntropyNote", "RvTimingNote", "RvAggNote", "RvQualityNote", "RvArchNote",
+MACROS = ["RvQRuleNote", "RvPcaNote", "RvDriftNote", "RvPolicyNote", "RvEntropyNote", "RvTimingNote", "RvAggNote", "RvQualityNote", "RvArchNote",
           "RvSOneWatchFar", "RvSOneCritFar", "RvSOnePolicyFar", "RvSOneNonCascFar"]
 PENDING = r"\pending{}"
 FAMILY_NAMES = {"gaussian_noise": "Gaussian noise", "blur": "Blur", "intensity_drift": "Intensity drift", "rotation": "Rotation",
@@ -85,7 +85,7 @@ def load_run(rd: Path) -> dict | None:
         return None
     r = {"dir": rd, "profile": json.loads((rv / "operating_profile.json").read_text())}
     for name in ("pca_dimension", "observability_by_family", "false_alerts_ci", "ablation_by_family", "timing_categories",
-                 "entropy_calibration", "aggregation"):
+                 "entropy_calibration", "aggregation", "quality_rule"):
         f = rv / f"{name}.csv"
         r[name] = pd.read_csv(f) if f.exists() else None
     if r["pca_dimension"] is not None:
@@ -145,14 +145,23 @@ def main():
         a48 = ref.loc["48", "roc_auc"]
         mid = ref.loc[[d for d in ref.index if d not in ("none",) and 16 <= int(d) <= 128], "roc_auc"]
         best = ref["roc_auc"].idxmax()
-        txt = (f"Across $d=16$--128, the BIS AUROC ranged from {mid.min():.3f} to {mid.max():.3f} ($d=48$: {a48:.3f})"
-               + (f", and without PCA it was {ref.loc['none', 'roc_auc']:.3f}" if "none" in ref.index else "") + ". ")
+        src = "Study~2 (mean over ResNet-50 runs)" if pr is not None else "Study~1"
+        nonev = ref.loc["none", "roc_auc"] if "none" in ref.index else float("nan")
+        txt = (f"In {src}, the BIS AUROC was {a48:.3f} with $d=48$, ranged from {mid.min():.3f} to {mid.max():.3f} over $d=16$--128, "
+               f"peaked at {ref['roc_auc'].max():.3f} with $d={best}$" + (f" and was {nonev:.3f} without projection" if np.isfinite(nonev) else "") + ". ")
+        if p1 is not None and pr is not None and "48" in p1.index:
+            b1 = p1["roc_auc"].idxmax()
+            txt += (f"Study~1 followed the same pattern ({p1.loc['48', 'roc_auc']:.3f} with $d=48$, {p1['roc_auc'].max():.3f} with $d={b1}$"
+                    + (f", {p1.loc['none', 'roc_auc']:.3f} without projection" if "none" in p1.index else "") + "). ")
         if mid.max() - mid.min() <= 0.02:
             txt += "Detection was therefore insensitive to the choice of $d$ within this range."
+        elif best != "48" and ref["roc_auc"].max() > a48 + 0.01 and (not np.isfinite(nonev) or nonev < ref["roc_auc"].max() - 0.01):
+            txt += (f"Retaining more components improved detection up to $d={best}$, so directions beyond the 48 leading components carry "
+                    "information about the perturbations, whereas removing the projection altogether reduced it. The pre-specified $d=48$ "
+                    "is therefore conservative rather than optimal.")
         else:
-            txt += (f"Detection depended on $d$; the highest AUROC in the grid was obtained with $d={best}$" if best != "48"
-                    else "Detection depended on $d$, and $d=48$ gave the highest AUROC in the grid") + "."
-        V["RvPcaNote"] = txt + (" (Study~2, mean over ResNet-50 runs.)" if pr is not None else " (Study~1.)")
+            txt += "Detection depended on $d$."
+        V["RvPcaNote"] = txt
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.8))
     ticks = []
     for lab, tab, mk in (("Study 1", p1.reset_index() if p1 is not None else None, "o"), ("Study 2 ResNet-50", pr, "s"), ("Study 2 DenseNet-121", pdn, "^")):
@@ -198,9 +207,12 @@ def main():
                f"for the Mahalanobis distance in the full latent space, {g.get('raw_latent_change', np.nan):.3f} for the raw latent change, "
                f"{g.get('pca_residual', np.nan):.3f} for the PCA residual, {g.get('pca_mahalanobis', np.nan):.3f} in the PCA space, "
                f"{g.get('bis_risk', np.nan):.3f} for the BIS and {g.get('output_logit_change', np.nan):.3f} for the change of the output logit. ")
+        rc = g.get("raw_latent_change", np.nan)
+        extra = (f" The low raw-change AUROC ({rc:.3f}) means that drifted follow-ups changed \\emph{{less}} between visits than benign repeats, "
+                 "which add noise and a shift at every visit." if rc < 0.3 else "")
         if q >= 0.8 and lat < 0.65:
             txt += ("The drift was thus visible in the input but not in the classifier's latent representation, before or after projection: "
-                    "its low detectability reflects the representation's insensitivity to it, not the PCA or the construction of the BIS.")
+                    "its low detectability reflects the representation's insensitivity to it, not the PCA or the construction of the BIS." + extra)
         elif raw >= 0.7 and g.get("pca_mahalanobis", 0) < 0.65:
             txt += "The drift was present in the full latent space but largely discarded by the PCA projection."
         elif g.get("pca_mahalanobis", 0) >= 0.7 and g.get("bis_risk", 1) < 0.65:
@@ -242,6 +254,9 @@ def main():
     if base is not None and pol is not None:
         txt = (f"In Study~1, the full alert policy raised the false-alert rate on nominal follow-ups from {base.far:.3f} (BIS below $\\tau_w$) "
                f"to {pol.far:.3f} (watch or alert level), and to {nc.far:.3f} when persistence was applied to BIS flags only. ")
+        fr2 = [(far_row(r["false_alerts_ci"], "BIS < q0.1"), far_row(r["false_alerts_ci"], "policy (as run): watch or alert")) for r in res if r["false_alerts_ci"] is not None]
+        if fr2:
+            txt += (f"For ResNet-50 in Study~2, the corresponding rates were {msd([a_.far for a_, _ in fr2])} and {msd([b_.far for _, b_ in fr2])}. ")
         txt += ("The calibrated targets therefore apply to the BIS thresholds, not to the alert policy as a whole."
                 if pol.far > base.far + 0.02 else "Escalation therefore added few false alerts.")
         V["RvPolicyNote"] = txt
@@ -254,10 +269,13 @@ def main():
              f3(ps.loc[f, "full_bis"]), f3(pa.loc[f, "quality_only"])] for f in fams_q]
     write_table("tab_rv_quality", ["Family", "AUROC S+C", "AUROC full", "Sens@5\\% S+C", "Sens@5\\% full", "AUROC quality only"], rows, "l" + r"*{5}{>{\centering\arraybackslash}X}")
     gain = (pa["full_bis"] - pa["state_plus_change"]).drop("all", errors="ignore")
-    helped = [FAMILY_NAMES[f] for f in gain.index if gain[f] > 0.01]
-    hurt = [FAMILY_NAMES[f] for f in gain.index if gain[f] < -0.01]
-    V["RvQualityNote"] = ("Adding the quality component raised the AUROC by more than 0.01 for " + (", ".join(helped) if helped else "no family")
-                          + " and lowered it by more than 0.01 for " + (", ".join(hurt) if hurt else "no family") + ".")
+    low = lambda f: FAMILY_NAMES[f].lower().replace("gaussian", "Gaussian")
+    helped = [low(f) for f in gain.index if gain[f] > 0.01]
+    hurt = [low(f) for f in gain.index if gain[f] < -0.01]
+    def join(v):
+        return v[0] if len(v) == 1 else ", ".join(v[:-1]) + " and " + v[-1]
+    V["RvQualityNote"] = ("Adding the quality component to the state and change risks raised the AUROC by more than 0.01 for " + (join(helped) if helped else "no family")
+                          + " and lowered it by more than 0.01 for " + (join(hurt) if hurt else "no family") + ".")
 
     # ---- E: timing
     def timing_rows(t):
@@ -283,6 +301,12 @@ def main():
                              f"{100 * c.alert_after_event:.1f}\\%; no prediction change occurred in "
                              f"{100 * (c.alert_without_event + c.neither):.1f}\\%. Relative to the first prediction error, the corresponding shares "
                              f"were {100 * e.alert_before_event:.1f}\\%, {100 * e.alert_same_visit:.1f}\\% and {100 * e.alert_after_event:.1f}\\%.")
+        s2c = [r["timing_categories"].set_index("event").loc["prediction_change", "share_alert_not_later_given_both"] for r in res if r["timing_categories"] is not None]
+        s2e = [r["timing_categories"].set_index("event").loc["prediction_error", "share_alert_not_later_given_both"] for r in res if r["timing_categories"] is not None]
+        V["RvTimingNote"] += (f" When both occurred, the first alert came no later than the first change of prediction in "
+                              f"{100 * c.share_alert_not_later_given_both:.1f}\\% of trajectories and no later than the first error in "
+                              f"{100 * e.share_alert_not_later_given_both:.1f}\\%"
+                              + (f" (Study~2, ResNet-50: {100 * mean(s2c):.1f}\\% and {100 * mean(s2e):.1f}\\%)" if s2c else "") + ".")
 
     # ---- F: entropy calibrations
     ent_rows = []
@@ -303,7 +327,10 @@ def main():
             parts.append(f"{i_} {lab} (temperature scaling: {t})")
             diffs.append(first(i_) - first(t)); isos.append(first(i_))
     if parts:
-        txt = "With isotonic instead of temperature calibration, the entropy AUROC was " + "; ".join(parts) + ". "
+        txt = ""
+        if all(ent_rows[0][k] == ent_rows[1][k] for k in (1, 2, 3)):
+            txt += ("Temperature scaling does not change the ranking of predictive entropy, so its AUROC was identical with and without it. ")
+        txt += "With isotonic recalibration, the entropy AUROC was " + "; ".join(parts) + ". "
         if max(abs(x) for x in diffs) <= 0.05:
             txt += ("Recalibration therefore did not materially change the ability of output uncertainty to detect these perturbations"
                     + (", which stayed close to or below chance." if max(isos) < 0.6 else "."))
@@ -321,11 +348,19 @@ def main():
     rows = [[lab, msd([r["profile"].get(k, np.nan) for r in res], dd), msd([r["profile"].get(k, np.nan) for r in den], dd)] for k, lab, dd in keys]
     write_table("tab_rv_arch", ["Property (mean (SD) over runs)", "ResNet-50", "DenseNet-121"], rows, "Xcc")
     if res and den:
-        V["RvArchNote"] = (f"The nominal BIS distributions differed between architectures: the Kolmogorov--Smirnov distance between nominal validation "
-                           f"and nominal test follow-up BIS was {mean([r['profile']['ks_val_vs_test_nominal'] for r in res]):.3f} for ResNet-50 and "
-                           f"{mean([r['profile']['ks_val_vs_test_nominal'] for r in den]):.3f} for DenseNet-121, and the latent participation ratio "
-                           f"was {mean([r['profile']['latent_participation_ratio'] for r in res]):.1f} and "
-                           f"{mean([r['profile']['latent_participation_ratio'] for r in den]):.1f}.")
+        g_ = lambda runs, k: mean([r["profile"][k] for r in runs])
+        iq_r, iq_d = g_(res, "test_nominal_followup_bis_iqr"), g_(den, "test_nominal_followup_bis_iqr")
+        fa_r, fa_d = g_(res, "far_at_watch"), g_(den, "far_at_watch")
+        txt = (f"Both architectures retained similar latent variance with $d=48$ ({g_(res, 'pca_explained_variance'):.3f} and "
+               f"{g_(den, 'pca_explained_variance'):.3f}) and had similar effective dimensionality (participation ratio "
+               f"{g_(res, 'latent_participation_ratio'):.1f} and {g_(den, 'latent_participation_ratio'):.1f}). Their nominal test BIS distributions "
+               f"differed more: the interquartile range of nominal test follow-up BIS was {iq_r:.1f} for ResNet-50 and {iq_d:.1f} for DenseNet-121, "
+               f"its Kolmogorov--Smirnov distance to the nominal validation BIS was {g_(res, 'ks_val_vs_test_nominal'):.3f} and "
+               f"{g_(den, 'ks_val_vs_test_nominal'):.3f}, and the observed false-alert rate at $\\tau_w$ was {fa_r:.3f} and {fa_d:.3f}. ")
+        if (iq_d < iq_r) == (fa_d < fa_r):
+            txt += ("The operating differences between the two models thus reflect, at least in part, how their nominal BIS distributions on new "
+                    "data relate to the validation distribution used for calibration, rather than differences in the overall discrimination of the probe.")
+        V["RvArchNote"] = txt
 
     # ---- H: aggregation
     def agg(tabs, name):
@@ -336,7 +371,61 @@ def main():
         V["RvAggNote"] = (f"Replacing the weighted mean by the maximum of the three component risks gave an AUROC of {m1[0].roc_auc:.3f} and a "
                           f"sensitivity of {m1[0].sens_at_5fpr:.3f} at a 5\\% false-positive rate in Study~1 (weighted BIS: {w1[0].roc_auc:.3f} and "
                           f"{w1[0].sens_at_5fpr:.3f})" + (f", and an AUROC of {msd([x.roc_auc for x in m2])} for ResNet-50 in Study~2 "
-                                                        f"(weighted BIS: {msd([x.roc_auc for x in w2])})" if w2 else "") + ".")
+                                                        f"(weighted BIS: {msd([x.roc_auc for x in w2])})" if w2 else "") + ". ")
+        if m1[0].roc_auc > w1[0].roc_auc and m1[0].sens_at_5fpr < w1[0].sens_at_5fpr:
+            V["RvAggNote"] += ("The non-compensatory aggregation thus raised overall discrimination but lowered sensitivity at the low false-positive "
+                               "rates that matter for alerting")
+            if w2 and m2:
+                V["RvAggNote"] += (f", and with thresholds set for a 10\\% target on nominal validation data its observed false-alert rate on "
+                                   f"nominal test follow-ups was {msd([x.far_at_10pct_target for x in m2])}, against "
+                                   f"{msd([x.far_at_10pct_target for x in w2])} for the weighted BIS (ResNet-50, Study~2)")
+            V["RvAggNote"] += "."
+    # ---- I: quality rule
+    def qrow(tab, rule):
+        if tab is None:
+            return None
+        r = tab[tab.rule == rule]
+        return None if r.empty else r.iloc[0]
+    rules_q = [("BIS alone", r"BIS alone, $\tau_w$ (10\% target)"),
+               ("BIS or quality (2.5% of budget to quality)", r"BIS or quality (2.5\% of the budget to quality)"),
+               ("BIS or quality (5% of budget to quality)", r"BIS or quality (5\% of the budget to quality)")]
+    rows, Q = [], {}
+    for key, lab in rules_q:
+        r1 = qrow(s1.get("quality_rule") if s1 else None, key)
+        r2 = [qrow(r.get("quality_rule"), key) for r in res]
+        r2 = [x for x in r2 if x is not None]
+        Q[key] = (r1, r2)
+        sd = lambda x: x.get("sens_intensity_drift", np.nan)
+        rows.append([lab, "--" if r1 is None else f"{r1.far:.3f} [{r1.far_ci_low:.3f}, {r1.far_ci_high:.3f}]",
+                     "--" if r1 is None else f3(r1.sensitivity), "--" if r1 is None else f3(sd(r1)),
+                     msd([x.far for x in r2]), msd([x.sensitivity for x in r2]), msd([sd(x) for x in r2]),
+                     msd([x.get("sens_vendor_shift", np.nan) for x in r2])])
+    if any(v[0] is not None or v[1] for v in Q.values()):
+        write_table("tab_rv_qrule", ["Rule", "S1 FAR [95\\% CI]", "S1 Sens.", "S1 drift Sens.", "S2 FAR", "S2 Sens.", "S2 drift Sens.",
+                                     "S2 vendor Sens."], rows, r">{\raggedright\arraybackslash}p{3.3cm}" + r"*{7}{>{\centering\arraybackslash}X}",
+                    r"\setlength{\tabcolsep}{2.5pt}" "\n")
+        b1, q1 = Q["BIS alone"][0], Q["BIS or quality (2.5% of budget to quality)"][0]
+        b2, q2 = Q["BIS alone"][1], Q["BIS or quality (2.5% of budget to quality)"][1]
+        if b2 and q2:
+            dr_b, dr_q = mean([x.get("sens_intensity_drift", np.nan) for x in b2]), mean([x.get("sens_intensity_drift", np.nan) for x in q2])
+            fb, fq = mean([x.far for x in b2]), mean([x.far for x in q2])
+            sb, sq = mean([x.sensitivity for x in b2]), mean([x.sensitivity for x in q2])
+            txt = (f"With 2.5\\% of the 10\\% false-alert budget assigned to the quality risk, sensitivity to intensity drift was {dr_q:.3f} "
+                   f"(BIS alone: {dr_b:.3f}) and overall sensitivity {sq:.3f} (BIS alone: {sb:.3f}), while the observed false-alert rate on nominal follow-ups "
+                   f"was {fq:.3f}, against {fb:.3f} for the BIS alone (Study~2, ResNet-50)")
+            if b1 is not None and q1 is not None:
+                txt += (f"; in Study~1, drift sensitivity was {q1.get('sens_intensity_drift', np.nan):.3f} (BIS alone: "
+                        f"{b1.get('sens_intensity_drift', np.nan):.3f}) with a false-alert rate of {q1.far:.3f} [{q1.far_ci_low:.3f}, {q1.far_ci_high:.3f}]")
+            txt += ". "
+            if dr_q >= dr_b + 0.2 and fq <= fb + 0.02:
+                txt += ("A separate quality rule therefore closes most of the intensity-drift gap without exceeding the false-alert budget.")
+            elif dr_q >= dr_b + 0.2:
+                txt += "The quality rule improved drift detection but at the cost of additional false alerts."
+            else:
+                txt += "A separate quality rule did not materially improve detection of intensity drift."
+            V["RvQRuleNote"] = txt
+    else:
+        write_table("tab_rv_qrule", ["Result"], [[r"\pending{} -- run \texttt{scripts/16\_review\_analyses.py --only quality\_rule}"]], "X")
     write_macros(V)
     print("Review assets written to", GEN)
     for k in MACROS:

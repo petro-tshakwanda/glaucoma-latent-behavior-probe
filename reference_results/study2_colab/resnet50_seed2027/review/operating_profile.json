@@ -1,0 +1,21 @@
+{
+  "backbone": "resnet50",
+  "critical_threshold": 14.087380952380945,
+  "far_at_watch": 0.10133333333333333,
+  "ks_p": 1.5661823325726474e-07,
+  "ks_val_vs_test_nominal": 0.16688888888888898,
+  "latent_dim": 2048,
+  "latent_participation_ratio": 26.25627326965332,
+  "max_abs_bis_diff_d48_vs_saved": 0.046428571428577925,
+  "pca_components": 48,
+  "pca_explained_variance": 0.7295445799827576,
+  "policy_reproduction_agreement": 1.0,
+  "runtime_s": 51.0,
+  "seed": 2027,
+  "test_nominal_followup_bis_iqr": 26.040178571428573,
+  "test_nominal_followup_bis_median": 40.325,
+  "train_stratum": "all",
+  "val_nominal_bis_iqr": 35.655952380952385,
+  "val_nominal_bis_median": 48.90357142857142,
+  "watch_threshold": 22.387857142857136
+}

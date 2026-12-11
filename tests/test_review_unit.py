@@ -59,6 +59,8 @@ def test_review_analyses_run_and_reproduce_saved_bis():
     assert np.allclose(shares, 1.0)
     assert len(R.ablation_by_family(scores)) == 3 * 5
     assert len(R.aggregation_comparison(scores, probe, val, val_bis)) == 2
+    q = R.quality_rule(scores, probe, val, val_bis, iters=100)
+    assert len(q) == 3 and (q.val_far <= 0.10 + 1e-9).iloc[1:].all() and "sens_intensity_drift" in q
     prof = R.operating_profile(scores, probe, val_bis, train)
     assert prof["latent_dim"] == 32 and prof["latent_participation_ratio"] >= 1
 
