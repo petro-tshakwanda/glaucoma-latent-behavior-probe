@@ -1,7 +1,10 @@
-\begin{tabularx}{\textwidth}{X}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}*{7}{>{\centering\arraybackslash}X}}
 \toprule
-\textbf{Result} \\
+\textbf{Rule} & \textbf{S1 FAR [95\% CI]} & \textbf{S1 Sens.} & \textbf{S1 drift Sens.} & \textbf{S2 FAR} & \textbf{S2 Sens.} & \textbf{S2 drift Sens.} & \textbf{S2 vendor Sens.} \\
 \midrule
-\pending{} -- run \texttt{scripts/16\_review\_analyses.py --only quality\_rule} \\
+BIS alone, $\tau_w$ (10\% target) & 0.130 [0.070, 0.203] & 0.751 & 0.000 & 0.105 (0.013) & 0.804 (0.017) & 0.000 (0.001) & 0.556 (0.146) \\
+BIS or quality (2.5\% of the budget to quality) & 0.147 [0.080, 0.227] & 0.837 & 0.560 & 0.148 (0.018) & 0.876 (0.019) & 0.574 (0.022) & 0.905 (0.063) \\
+BIS or quality (5\% of the budget to quality) & 0.223 [0.147, 0.317] & 0.828 & 0.647 & 0.184 (0.014) & 0.875 (0.016) & 0.648 (0.017) & 0.979 (0.018) \\
 \bottomrule
 \end{tabularx}
