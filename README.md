@@ -9,10 +9,11 @@ A glaucoma classifier is trained on OCT retinal-nerve-fiber-layer thickness (RNF
 * **Study 1 (reference run):** ResNet-50, six perturbation families. BIS AUROC 0.868 (95 % CI 0.854–0.880) versus predictive-entropy AUROC 0.367: the perturbed model became *more* confident.
 * **Study 2 (extended validation):** 5 ResNet-50 + 3 DenseNet-121 seeds; 12 perturbation families including OCT-specific artifacts; a balanced design on all test maps; structural-progression versus technical-drift trajectories; weight tuning with held-out families; repeat-variability sensitivity; an age-based population shift; a subgroup false-alert audit; a deep ensemble.
 
+* **Revision analyses (v1.3.0, requested by the peer reviewers; no retraining):** paired comparison of the BIS with simpler detectors (full-latent Mahalanobis, PCA residual, deep k-NN, entropy) with patient-bootstrap CIs of the differences; reliability of the alert calibration (composition and size of the calibration set); early-warning evidence (next-visit error risk after an alert; trajectory accounting of the lead-time figure); component attribution of alerts; simulated RNFL thinning with and without repeat-scan noise and its parameter sensitivity; site recalibration under larger repeat variability; computational overhead; subgroup CIs; a perturbation-example figure on a synthetic template (`scripts/18`-`22`). All Study 1 numbers, tables and figures of the revised manuscript are generated from one run of the released code (`scripts/22_aggregate_revision.py`).
 * **Review analyses (v1.2.0, CPU only, no retraining):** sensitivity to the PCA dimension, observability of each perturbation along the pipeline, false alerts of the full alert policy with patient-bootstrap CIs, timing against prediction change and error, entropy after isotonic recalibration, architecture operating profiles and a non-compensatory aggregation (`scripts/16_review_analyses.py`, `scripts/17_aggregate_review.py`).
 * **Study 3 (real-data toolkit):** site recalibration from real repeat scans, true longitudinal / external evaluation (device changes, confirmed progression) and blinded clinician review for shadow deployment, run on your own OCT thickness maps (`scripts/14_study3_real_data.py`; REPRODUCE.md, Section C).
 
-Archived releases (Zenodo): v1.1.0 https://doi.org/10.5281/zenodo.24913141; the DOI of each new version is listed on that record page (see [docs/RELEASE.md](docs/RELEASE.md)).
+Archived releases (Zenodo): v1.1.0 https://doi.org/10.5281/zenodo.24913141; v1.2.x https://doi.org/10.5281/zenodo.25077644; the DOI of each new version is listed on that record page (see [docs/RELEASE.md](docs/RELEASE.md)).
 
 > ⚠️ Research use only. Not a medical device. Never use for patient care.
 
@@ -22,7 +23,7 @@ Archived releases (Zenodo): v1.1.0 https://doi.org/10.5281/zenodo.24913141; the 
 
 ```bash
 pip install -r requirements.txt            # Windows: requirements-windows.txt
-python -m pytest -q -m "not slow"          # 15 unit tests, no data needed
+python -m pytest -q -m "not slow"          # 17 unit tests, no data needed
 python scripts/run_study.py --study 1 --data-dir data/harvard_gdp --out runs --accept-license
 python scripts/run_study.py --study 2 --profile full --data-dir data/harvard_gdp --out runs --accept-license
 ```

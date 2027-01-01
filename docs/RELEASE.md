@@ -15,7 +15,7 @@ Expand-Archive $HOME\Downloads\glaucoma-latent-behavior-probe.zip -DestinationPa
 robocopy $HOME\Downloads\gp_new\glaucoma-latent-behavior-probe . /MIR /XD .git .venv data runs
 git add -A
 git status                                          # review
-git commit -m "v1.2.0: review analyses (PCA dimension, observability, alert policy, timing, calibration), revised manuscript"
+git commit -m "v1.3.0: revision analyses requested by the reviewers (scripts 18-22), revised manuscript"
 git push origin main
 ```
 
@@ -51,25 +51,25 @@ Sign in at <https://zenodo.org> with **Log in with GitHub**, open <https://zenod
 ## 5. Create the release  🪟
 
 ```powershell
-git tag -a v1.2.0 -m "Revised manuscript: review analyses"
-git push origin v1.2.0
-gh release create v1.2.0 --title "v1.2.0 - review analyses" --notes "Adds scripts 16-17 (PCA dimension, observability, alert-policy false alerts with CIs, timing, entropy recalibration, architecture profile, aggregation), their results and the revised manuscript."
+git tag -a v1.3.0 -m "Revised manuscript (peer review round 1)"
+git push origin v1.3.0
+gh release create v1.3.0 --title "v1.3.0 - revision analyses" --notes "Adds scripts 18-22 (paired comparisons with simpler detectors, calibration reliability, early-warning evidence, alert attribution, progression with repeat noise and parameter sensitivity, site recalibration, overhead, perturbation figure, aggregation) and the revised manuscript."
 ```
 
 Zenodo adds the release as a **new version** of the existing record and mints a new **version DOI**; the **concept DOI** (all versions) stays the same. Both are shown on the record page (<https://doi.org/10.5281/zenodo.24913141> → "Versions").
 
 ## 6. Cite the new version  🪟
 
-The paper should cite the version that contains the reported analyses (v1.2.0):
+The paper should cite the version that contains the reported analyses (v1.3.0):
 
 ```powershell
-$old = '10.5281/zenodo.24913141'
-$new = '10.5281/zenodo.NNNNNNNN'                     # the v1.2.0 version DOI from Zenodo
+$old = '10.5281/zenodo.25077644'
+$new = '10.5281/zenodo.NNNNNNNN'                     # the v1.3.0 version DOI from Zenodo
 foreach ($f in 'paper\manuscript.tex','CITATION.cff','README.md') {
   (Get-Content $f -Raw) -replace [regex]::Escape($old), $new | Set-Content $f -NoNewline
 }
 Select-String -Path paper\manuscript.tex,CITATION.cff,README.md -Pattern 'zenodo'
-git commit -am "Cite Zenodo v1.2.0"
+git commit -am "Cite Zenodo v1.3.0"
 git push origin main
 ```
 

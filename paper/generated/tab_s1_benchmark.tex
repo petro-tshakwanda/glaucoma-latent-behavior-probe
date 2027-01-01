@@ -1,0 +1,11 @@
+\begin{tabularx}{\textwidth}{Xcccc}
+\toprule
+\textbf{Score} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Sens@5\%} & \textbf{$\rho_s$} \\
+\midrule
+\textbf{BIS (proposed)} & 0.869 & 0.978 & 0.654 & 0.214 \\
+State risk only ($r^{s}$) & 0.855 & 0.973 & 0.517 & 0.460 \\
+Mahalanobis distance (PCA space) & 0.857 & 0.973 & 0.522 & 0.464 \\
+Change risk only ($r^{\delta}$) & 0.724 & 0.947 & 0.344 & -0.080 \\
+Predictive entropy (output) & 0.366 & 0.803 & 0.025 & -0.138 \\
+\bottomrule
+\end{tabularx}

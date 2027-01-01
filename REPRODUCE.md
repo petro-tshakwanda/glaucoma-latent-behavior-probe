@@ -53,6 +53,7 @@ RUN_STUDY_1 = True             # reference run
 STUDY_2_PROFILE = 'full'       # 'full', 'quick' or 'none' (finished runs are reused)
 REAUDIT_SEX = True             # adds sex to the subgroup audit of all runs
 RUN_REVIEW_ANALYSES = True     # Sections 2.10/3.9 (CPU, re-uses saved latents, no retraining)
+RUN_REVISION_ANALYSES = True   # reviewer-requested analyses, v1.3.0 (GPU ~30-40 min, no retraining)
 STUDY_3_REHEARSAL = True       # rehearses Study 3 on SIMULATED example data (workflow test only)
 STUDY_3_REPEATS_CSV = ''       # your real repeat-scan manifest (see Section C)
 STUDY_3_LONGITUDINAL_CSV = ''  # your real longitudinal / external manifest (see Section C)
@@ -67,20 +68,21 @@ STUDY_3_RUN = 'resnet50_seed2026'
 | 2 | mount Google Drive | `Mounted at /content/drive` |
 | 3 | clone / update the repository | latest commit printed |
 | 4 | TensorFlow 2.20.0 (restart once if asked: Runtime → Restart session → Run all) | GPU listed |
-| 5 | unit tests | `15 passed` (or more) |
+| 5 | unit tests | `17 passed` (or more) |
 | 6 | Harvard-GDP maps (downloaded once, cached in Drive) | `RNFLT maps available: 1000` |
 | 7 | Study 1 | run summary + comparison with the paper's values |
 | 8 | Study 2 (skips finished runs) | `Aggregated 9 runs` |
 | 9 | sex re-audit | raw sex values, `sex counts: {'female': …, 'male': …}`, updated fairness table |
 | 10 | review analyses: PCA dimension, observability, alert policy with CIs, timing, entropy recalibration, architecture profile, aggregation (2–5 min per run, CPU) | a table per run, then the content of `review_macros.tex` |
-| 11 | Study 3: rehearsal and/or your real manifests | `site_calibration.json`, `study3_results.json`, review queue |
-| 12 | paper assets + **`MyDrive/glaucoma-probe/comprehensive_results.zip`** | `Wrote …` |
+| 11 | revision analyses (v1.3.0): steps 18 (all runs, CPU), 19 (Study 2 ResNet-50 runs, GPU), 20 (timing), 21 (figure) and 22 (aggregation) | tables per run, then `Revision assets written …; macros still pending: none` |
+| 12 | Study 3: rehearsal and/or your real manifests | `site_calibration.json`, `study3_results.json`, review queue |
+| 13 | paper assets + **`MyDrive/glaucoma-probe/comprehensive_results.zip`** | `Wrote …` |
 
 Disconnected? Reconnect and **Run all** again with the same options.
 
 ### A4. Update the manuscript  🌐 BROWSER (Overleaf)
 
-Replace the repository's `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`, zip `paper/`, upload it to Overleaf (**New project → Upload project**) and recompile. Send `comprehensive_results.zip` to the corresponding author for the text update (e.g. the sex results enter the paper automatically through `\SiiSexNote`, and the review analyses through `generated/review_macros.tex` and the `tab_rv_*`/`fig_rv_*` files).
+Replace the repository's `paper/generated/` with `MyDrive/glaucoma-probe/paper_generated/`, zip `paper/`, upload it to Overleaf (**New project → Upload project**) and recompile. Send `comprehensive_results.zip` to the corresponding author for the text update (e.g. the sex results enter the paper automatically through `\SiiSexNote`, the review analyses through `generated/review_macros.tex` and the `tab_rv_*`/`fig_rv_*` files, and the revision analyses through `generated/revision_macros.tex` and the `tab_s1_*`, `tab_rv2_*`, `fig_s1_*` and `fig_rv2_*` files).
 
 ---
 
@@ -102,7 +104,7 @@ py -3.12 -m venv .venv
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-windows.txt
-python -m pytest -q -m "not slow"                                   # 15 passed
+python -m pytest -q -m "not slow"                                   # 17 passed
 huggingface-cli login                                               # optional
 python scripts\01_download_data.py --data-dir data\harvard_gdp --accept-license
 python scripts\run_study.py --study 1 --data-dir data\harvard_gdp --out runs --accept-license
@@ -114,6 +116,18 @@ Copy your Study 2 runs from Google Drive (`MyDrive/glaucoma-probe/runs/study2`) 
 python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp --show-sex-values
 python scripts\13_refresh_demographics.py --study-root runs\study2 --data-dir data\harvard_gdp
 python scripts\13_refresh_demographics.py --study-root runs --data-dir data\harvard_gdp --no-aggregate   # Study 1 run
+```
+
+Revision analyses (v1.3.0). Step 18 needs only the run folders; steps 19-20 also need the maps in `data\harvard_gdp` and the model checkpoints in each run folder (`checkpoints\`):
+
+```powershell
+python scripts\18_revision_analyses.py --run-dir runs\study1_reference
+Get-ChildItem runs\study2 -Directory | Where-Object { Test-Path "$($_.FullName)\config.json" } | ForEach-Object { python scripts\18_revision_analyses.py --run-dir $_.FullName }
+Get-ChildItem runs\study2 -Directory -Filter "resnet50_seed20??" | ForEach-Object { python scripts\19_revision_inference.py --run-dir $_.FullName }
+python scripts\20_overhead_benchmark.py --run-dir runs\study2\resnet50_seed2026
+python scripts\20_overhead_benchmark.py --run-dir runs\study2\densenet121_seed2026
+python scripts\21_figure_perturbations.py
+python scripts\22_aggregate_revision.py --study1 runs\study1_reference --study2-root runs\study2
 ```
 
 Review analyses (CPU only, no data needed: they re-use the latents saved in each run folder):
