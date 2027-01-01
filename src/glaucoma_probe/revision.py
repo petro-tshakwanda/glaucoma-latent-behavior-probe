@@ -244,13 +244,24 @@ def early_warning(scores, tau_w, iters=1000, seed=2026):
 
 
 # ------------------------------------------------------------------ R4: which component drove each alert
-def alert_attribution(scores, tau_w, w=FULL_W):
+def alert_attribution(scores, tau_w, extreme=0.90):
+    """Explanation of each alert (BIS < tau_w) by its components. Each risk is a percentile of nominal
+    behaviour, so the components are compared on their own scale (not weighted): 'driver' is the
+    component with the highest percentile, and a component is 'extreme' when it exceeds the 90th
+    nominal percentile. The change risk is absent at first visits."""
     m = eval_mask(scores)
     ev = scores[m & (scores.bis < tau_w).to_numpy()].copy()
-    contrib = pd.DataFrame({c: ev[c].to_numpy(float) * wt for c, wt in w.items()}, index=ev.index).fillna(-1)
-    ev["driver"] = contrib.idxmax(axis=1).map({"state_risk": "state", "delta_risk": "change", "quality_risk": "quality"})
+    cols = {"state_risk": "state", "delta_risk": "change", "quality_risk": "quality"}
+    r = ev[list(cols)].astype(float)
+    ev["driver"] = r.fillna(-1).idxmax(axis=1).map(cols)
     ev["family"] = np.where(ev.is_anomaly == 1, ev.corruption.astype(str), "nominal (false alert)")
-    tab = ev.groupby("family").driver.value_counts(normalize=True).unstack(fill_value=0).reset_index()
+    tab = ev.groupby("family").driver.value_counts(normalize=True).unstack(fill_value=0)
+    for c in cols.values():
+        if c not in tab:
+            tab[c] = 0.0
+    ext = pd.DataFrame({f"extreme_{v}": (r[k] > extreme).astype(float) for k, v in cols.items()}, index=ev.index)
+    ext["family"] = ev.family
+    tab = tab.join(ext.groupby("family").mean()).reset_index()
     tab["n_alerts"] = ev.groupby("family").size().reindex(tab.family).to_numpy()
     return tab
 

@@ -326,15 +326,23 @@ def paired_tables(s1, res, dn):
                 ">{\\raggedright\\arraybackslash}p{2.6cm}*{5}{>{\\centering\\arraybackslash}X}", pre="\\setlength{\\tabcolsep}{2pt}")
     if tr:
         g = lambda n, m: mean(col(tr, n, m))
-        best = max((n for n in names if not n.startswith("BIS") and n != "Predictive entropy"), key=lambda n: g(n, "auroc"))
+        others = [n for n in names if not n.startswith("BIS") and n != "Predictive entropy"]
+        best = max(others, key=lambda n: g(n, "auroc"))
+        s1 = t1.set_index("score") if t1 is not None else None
         MACROS["RvbCompareNote"] = (
-            f"Under identical conditions (same follow-ups, thresholds set on the same nominal validation acquisitions), the strongest single "
-            f"detector by AUROC was the {best.lower()} ({f(g(best, 'auroc'))} against {f(g('BIS (proposed)', 'auroc'))} for the BIS; ResNet-50, Study~2). "
-            f"At a 5\\% false-positive rate the BIS reached a sensitivity of {f(g('BIS (proposed)', 'sens_at_5fpr'))} against {f(g(best, 'sens_at_5fpr'))}, "
-            f"and at the first perturbed visit, with thresholds for a 10\\% false-alert target, {f(g('BIS (proposed)', 'sens_first_visit_at_10'))} against "
-            f"{f(g(best, 'sens_first_visit_at_10'))}; the observed false-alert rates at that target were {f(g('BIS (proposed)', 'far_at_10'))} and "
-            f"{f(g(best, 'far_at_10'))}. Adding the PCA residual to the state risk (exploratory) gave an AUROC of "
-            f"{f(g('BIS with residual (exploratory)', 'auroc'))} and a sensitivity at 5\\% of {f(g('BIS with residual (exploratory)', 'sens_at_5fpr'))}.")
+            f"The strongest simpler detectors were the PCA residual and the Mahalanobis distance in the full latent space. In Study~2 their AUROCs "
+            f"({f(g('PCA residual', 'auroc'))} and {f(g('Mahalanobis, full latent', 'auroc'))}) and sensitivities at a 5\\% false-positive rate "
+            f"({f(g('PCA residual', 'sens_at_5fpr'))} and {f(g('Mahalanobis, full latent', 'sens_at_5fpr'))}) matched those of the BIS "
+            f"({f(g('BIS (proposed)', 'auroc'))} and {f(g('BIS (proposed)', 'sens_at_5fpr'))}), and in Study~1 their AUROCs were higher"
+            + (f" ({f(s1.loc['PCA residual', 'auroc'])} and {f(s1.loc['Mahalanobis, full latent', 'auroc'])} against {f(s1.loc['BIS (proposed)', 'auroc'])})" if s1 is not None else "")
+            + f". They differed at the calibrated operating points: with thresholds set at the 90th percentile of each score on the same nominal validation acquisitions, "
+            f"the BIS kept an observed false-alert rate of {f(g('BIS (proposed)', 'far_at_10'))}, against {f(g('PCA residual', 'far_at_10'))} and "
+            f"{f(g('Mahalanobis, full latent', 'far_at_10'))}, and it detected more perturbed acquisitions at the first perturbed visit ({f(g('BIS (proposed)', 'sens_first_visit_at_10'))} "
+            f"against {f(g('PCA residual', 'sens_first_visit_at_10'))} and {f(g('Mahalanobis, full latent', 'sens_first_visit_at_10'))}; the paired CI excluded zero in every run). "
+            f"The BIS exceeded the state risk, the Mahalanobis distance in the PCA space, the deep $k$-NN distance and predictive entropy in AUROC, sensitivity at 5\\% and "
+            f"first-visit sensitivity, and the two Mahalanobis scores and the state risk had observed false-alert rates of about 0.2 at the 10\\% target. "
+            f"Adding the PCA residual to the state risk (exploratory) gave an AUROC of {f(g('BIS with residual (exploratory)', 'auroc'))} and a first-visit sensitivity of "
+            f"{f(g('BIS with residual (exploratory)', 'sens_first_visit_at_10'))}, at an observed false-alert rate of {f(g('BIS with residual (exploratory)', 'far_at_10'))}.")
 
 
 def calib_tables(s1, res):
@@ -368,9 +376,11 @@ def calib_tables(s1, res):
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); ax.set_ylim(0, max(0.3, float(rep.far_p95.max()) + 0.02))
         ax.set_xlabel("Calibration patients (repeat pairs)"); ax.set_ylabel("Observed FAR (10% target)"); ax.legend(frameon=False)
         fig.savefig(GEN / "fig_rv2_calib.png", dpi=300); plt.close(fig)
-        small = rep.iloc[0]; big = rep.iloc[-1]
-        note += (f" The spread of the observed false-alert rate narrowed as the calibration set grew: with {int(small.n_patients)} patients its 5th--95th percentile "
-                 f"range was {f(small.far_p05)}--{f(small.far_p95)}, and with {int(big.n_patients)} patients {f(big.far_p05)}--{f(big.far_p95)}.")
+        sub = rep[rep.n_patients < rep.n_patients.max()]
+        small = sub.iloc[0]; big = sub.iloc[-1]; mid = sub[sub.n_patients == 50].iloc[0] if (sub.n_patients == 50).any() else big
+        note += (f" The spread of the observed false-alert rate narrowed as the calibration set grew (repeat pairs only): its 5th--95th percentile range was "
+                 f"{f(small.far_p05)}--{f(small.far_p95)} with {int(small.n_patients)} patients, {f(mid.far_p05)}--{f(mid.far_p95)} with {int(mid.n_patients)} and "
+                 f"{f(big.far_p05)}--{f(big.far_p95)} with {int(big.n_patients)}, and the probability of exceeding 15\\% fell from {pct(small.p_far_above_015, 0)} to {pct(big.p_far_above_015, 0)}.")
     MACROS["RvbCalibNote"] = note
 
 
@@ -386,7 +396,7 @@ def early_tables(s1, res):
         s = sub(r1).iloc[0] if r1 is not None and len(sub(r1)) else None
         rows.append([r.trajectories, "next visit" if r.outcome == "next_error" else "any later visit",
                      f"{f(s.risk_after_alert)} / {f(s.risk_without_alert)}" if s is not None else "--",
-                     f"{f(s.risk_ratio, 2)} [{f(s.rr_lo, 2)}, {f(s.rr_hi, 2)}]" if s is not None else "--",
+                     ("not estimable$^\\ddagger$" if s is not None and s.risk_after_alert == 0 else f"{f(s.risk_ratio, 2)} [{f(s.rr_lo, 2)}, {f(s.rr_hi, 2)}]") if s is not None else "--",
                      msd([float(sub(t).risk_after_alert.iloc[0]) for t in rr if len(sub(t))]) + " / " + msd([float(sub(t).risk_without_alert.iloc[0]) for t in rr if len(sub(t))]),
                      msd([float(sub(t).risk_ratio.iloc[0]) for t in rr if len(sub(t))], 2)])
     write_table("tab_rv2_early", ["Trajectories", "New error at", "S1 risk: alert / no alert", "S1 risk ratio [95\\% CI]",
@@ -429,27 +439,35 @@ def lead_figure(s1):
 
 def attrib_table(res):
     tabs = [x for x in (rc(Path(r["dir"]) / "revision" / "alert_attribution.csv") for r in res) if x is not None]
-    if not tabs:
+    if not tabs or "extreme_state" not in tabs[0]:
         return
     T = pd.concat(tabs).groupby("family").mean(numeric_only=True)
-    rows = [[FAM.get(k, k.replace("_", " ")), f(r.get("state", 0), 2), f(r.get("change", 0), 2), f(r.get("quality", 0), 2), f"{r.n_alerts:.0f}"] for k, r in T.iterrows()]
-    write_table("tab_rv2_attrib", ["Family", "State", "Change", "Quality", "Alerts per run"], rows,
-                ">{\\raggedright\\arraybackslash}p{3.4cm}*{4}{>{\\centering\\arraybackslash}X}")
-    MACROS["RvbAttribNote"] = (f"The state risk was the largest weighted contribution in {pct(T.get('state', pd.Series(0)).mean())} of alerts on average over families, "
-                               f"the change risk in {pct(T.get('change', pd.Series(0)).mean())} and the quality risk in {pct(T.get('quality', pd.Series(0)).mean())}.")
+    rows = [[FAM.get(k, k.replace("_", " ").replace("nominal (false alert)", "Nominal (false alerts)")), f(r.get("state", 0), 2), f(r.get("change", 0), 2),
+             f(r.get("quality", 0), 2), f(r.extreme_state, 2), f(r.extreme_change, 2), f(r.extreme_quality, 2), f"{r.n_alerts:.0f}"] for k, r in T.iterrows()]
+    write_table("tab_rv2_attrib", ["Family", "Highest: state", "Highest: change", "Highest: quality", "Extreme: state", "Extreme: change",
+                                   "Extreme: quality", "Alerts per run"], rows,
+                ">{\\raggedright\\arraybackslash}p{2.8cm}*{7}{>{\\centering\\arraybackslash}X}", pre="\\setlength{\\tabcolsep}{2pt}")
+    pert = T.drop(index=[i for i in T.index if i.startswith("nominal")], errors="ignore")
+    nom = T.loc[[i for i in T.index if i.startswith("nominal")]].iloc[0] if any(i.startswith("nominal") for i in T.index) else None
+    MACROS["RvbAttribNote"] = (f"Averaged over perturbation families, the state risk was the most extreme component in {pct(pert.state.mean(), 0)} of alerts, "
+                               f"the change risk in {pct(pert.change.mean(), 0)} and the quality risk in {pct(pert.quality.mean(), 0)}; the change risk exceeded its "
+                               f"90th nominal percentile in {pct(pert.extreme_change.mean(), 0)} of alerts and the quality risk in {pct(pert.extreme_quality.mean(), 0)}"
+                               + (f". False alerts on nominal follow-ups were driven by the state risk in {pct(nom.state, 0)} and by the change risk in {pct(nom.change, 0)}." if nom is not None else "."))
 
 
 def progression_tables(res):
     tabs = [x for x in (rc(Path(r["dir"]) / "revision" / "progression_noise_summary.csv") for r in res) if x is not None]
     if tabs:
         T = pd.concat(tabs).groupby(["variant", "noise"], sort=False).mean(numeric_only=True).reset_index()
-        rows = [[r.variant.replace("deg", "$^\\circ$").replace("%", "\\%"), "yes" if r.noise.startswith("with") else "no", f(r.mean_loss_um_at_s1, 1),
+        rows = [[r.variant.replace("deg", "$^\\circ$").replace("%", "\\%"), "yes" if r.noise == "with repeat noise" else "no", f(r.mean_loss_um_at_s1, 1),
                  f(r.alert_rate_watch), f(r.alert_rate_watch_s1), f(r.auroc_vs_nominal), f(r.auroc_technical_vs_progression), f(r.spearman_prob_vs_severity)]
                 for _, r in T.iterrows()]
         write_table("tab_rv2_prog", ["Thinning", "Repeat noise", "Mean loss at $s=1$ ($\\mu$m)", "Alert rate", "Alert rate at $s=1$",
-                                     "AUROC vs nominal", "AUROC technical vs thinning", "$\\rho$ P(glaucoma)"], rows,
+                                     "AUROC vs nominal", "AUROC technical vs thinning", "$\\rho_p$"], rows,
                     ">{\\raggedright\\arraybackslash}p{2.5cm}*{7}{>{\\centering\\arraybackslash}X}", pre="\\setlength{\\tabcolsep}{2pt}")
         g = lambda v, n, c: float(T[(T.variant == v) & (T.noise == n)][c].iloc[0])
+        nominal_far = mean([float(t.set_index("score").loc["BIS (proposed)", "far_at_10"]) for t in
+                            (rc(Path(r["dir"]) / "revision" / "paired_comparison.csv") for r in res) if t is not None])
         MACROS["RvbProgNote"] = (
             f"With repeat-scan noise added to every follow-up, the watch-level alert rate under the reference thinning was {f(g('diffuse 20% (paper)', 'with repeat noise', 'alert_rate_watch'))} "
             f"for diffuse thinning (without noise: {f(g('diffuse 20% (paper)', 'without noise', 'alert_rate_watch'))}) and {f(g('wedge 40deg 50% (paper)', 'with repeat noise', 'alert_rate_watch'))} "
@@ -457,7 +475,8 @@ def progression_tables(res):
             f"was {f(g('diffuse 20% (paper)', 'with repeat noise', 'auroc_vs_nominal'))} and {f(g('wedge 40deg 50% (paper)', 'with repeat noise', 'auroc_vs_nominal'))}, and the AUROC separating "
             f"technical perturbations from thinning, both with repeat noise, was {f(g('diffuse 20% (paper)', 'with repeat noise', 'auroc_technical_vs_progression'))} and "
             f"{f(g('wedge 40deg 50% (paper)', 'with repeat noise', 'auroc_technical_vs_progression'))}. Across the parameter range the alert rate with noise was "
-            f"{f(T[T.noise.str.startswith('with')].alert_rate_watch.min())}--{f(T[T.noise.str.startswith('with')].alert_rate_watch.max())}.")
+            f"{f(T[T.noise == 'with repeat noise'].alert_rate_watch.min())}--{f(T[T.noise == 'with repeat noise'].alert_rate_watch.max())}, "
+            f"against an observed false-alert rate of {f(nominal_far)} on nominal follow-ups; without noise it was at most {f(T[T.noise == 'without noise'].alert_rate_watch.max())}.")
     con = [x for x in (rc(Path(r["dir"]) / "tables" / "progression_vs_drift_contrasts.csv") for r in res) if x is not None]
     kind = [x for x in (rc(Path(r["dir"]) / "tables" / "progression_by_kind.csv") for r in res) if x is not None]
     if con:
@@ -501,16 +520,16 @@ def cost_table(runs):
         name = "ResNet-50" if r["backbone"] == "resnet50" else "DenseNet-121"
         if any(x[0] == name for x in rows):
             continue
-        rows.append([name, o["device"].replace("_", "\\_").replace("/physical\\_device:", " "), f"{o['classifier_parameters']:,}".replace(",", "{,}"),
+        rows.append([name, "GPU" if o["device"].startswith("GPU") else "CPU", f"{o['classifier_parameters']:,}".replace(",", "{,}"),
                      f(o["classifier_forward_batch1_ms"], 1), f(o["classifier_forward_batch32_ms_per_image"], 2), f(o["quality_descriptors_ms"], 2),
                      f(o["probe_scoring_batch1_ms"], 2), f(o["probe_scoring_batch32_ms_per_acquisition"], 3), f(o["probe_file_mb"], 1)])
         if name == "ResNet-50":
-            note = (f"On the {o['device'].split(':')[0]} used for the experiments, one forward pass of the ResNet-50 classifier took {f(o['classifier_forward_batch1_ms'], 1)} ms "
-                    f"for a single map and {f(o['classifier_forward_batch32_ms_per_image'], 2)} ms per map in batches of 32; the probe added "
-                    f"{f(o['quality_descriptors_ms'] + o['probe_scoring_batch1_ms'], 1)} ms per acquisition on the CPU for a single acquisition "
-                    f"({f(o['probe_scoring_batch32_ms_per_acquisition'], 3)} ms in batches) and occupied {f(o['probe_file_mb'], 1)} MB. Per acquisition it performs about "
+            note = (f"On the Colab GPU used for the experiments, a ResNet-50 forward pass took {f(o['classifier_forward_batch1_ms'], 0)} ms for a single map, most of it "
+                    f"framework overhead of eager execution, and {f(o['classifier_forward_batch32_ms_per_image'], 1)} ms per map in batches of 32. The probe, on the CPU, "
+                    f"added {f(o['quality_descriptors_ms'] + o['probe_scoring_batch1_ms'], 0)} ms for a single acquisition and {f(o['probe_scoring_batch32_ms_per_acquisition'], 1)} ms "
+                    f"per acquisition in batches, and its fitted components occupied {f(o['probe_file_mb'], 1)} MB. Per acquisition it performs about "
                     f"{o['probe_linear_ops_per_acquisition'] / 1e3:.0f} thousand multiply-adds for the projection and Mahalanobis distance and traverses "
-                    f"{o['isolation_forest_trees']} isolation trees, against about 4 billion multiply-adds for a ResNet-50 forward pass.")
+                    f"{o['isolation_forest_trees']} isolation trees, against about 3.8 billion multiply-adds for a ResNet-50 forward pass \\cite{{he2016deep}}.")
     if rows:
         write_table("tab_rv2_cost", ["Model", "Device", "Classifier parameters", "Forward, 1 map (ms)", "Forward, per map in batch of 32 (ms)",
                                      "Quality descriptors (ms)", "Probe, 1 acquisition (ms)", "Probe, per acquisition in batch (ms)", "Probe file (MB)"], rows,
@@ -539,13 +558,16 @@ def fairness_ci(res, iters=2000, seed=2026):
     D["age group"] = pd.qcut(D.age, 3, labels=["lower tertile", "middle tertile", "upper tertile"]).astype(str)
     D["sex"] = D.male.map({1: "male", 0: "female", 1.0: "male", 0.0: "female"}).fillna("unknown")
     D["ethnicity"] = D.hispanic.astype(str)
-    rng = np.random.default_rng(seed)
     def boot(v):
+        """Mean of per-patient rates (averaged over runs) with a Wilson 95% interval on n patients;
+        unlike a bootstrap it stays informative when no patient of a group had an event."""
         v = np.asarray(v, float)
-        if len(v) == 0:
+        n = len(v)
+        if n == 0:
             return np.nan, np.nan, np.nan
-        b = [rng.choice(v, len(v)).mean() for _ in range(iters)]
-        return v.mean(), *np.percentile(b, [2.5, 97.5])
+        p, z = v.mean(), 1.959964
+        c = (p + z * z / (2 * n)) / (1 + z * z / n); h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+        return p, max(0.0, c - h), min(1.0, c + h)
     rows, fig_rows = [], []
     for attr in ("age group", "sex", "race", "ethnicity"):
         for grp, g in D.groupby(attr):
@@ -564,7 +586,7 @@ def fairness_ci(res, iters=2000, seed=2026):
     ax.axvline(0.10, ls=":", color="grey"); ax.set_yticks(range(len(fig_rows)), [r[0] for r in fig_rows[::-1]])
     ax.set_xlabel("False-alert rate on clean scans (95% CI)"); fig.savefig(GEN / "fig_fairness_ci.png", dpi=300); plt.close(fig)
     race = D[D.race.isin(["Asian", "Black or African American"])]
-    MACROS["RvbFairNote"] = (f"With patient-level bootstrap 95\\% CIs, the false-alert rate was {f(D[D.race == 'White'].fa.mean())} "
+    MACROS["RvbFairNote"] = (f"With Wilson 95\\% CIs over patients, the false-alert rate was {f(D[D.race == 'White'].fa.mean())} "
                              f"[{f(boot(D[D.race == 'White'].fa)[1])}, {f(boot(D[D.race == 'White'].fa)[2])}] in White patients and "
                              f"{f(race.fa.mean())} [{f(boot(race.fa)[1])}, {f(boot(race.fa)[2])}] in the {len(race)} Asian and Black patients combined.")
 
@@ -574,7 +596,11 @@ def main():
     ap.add_argument("--study1", default=None)
     ap.add_argument("--study2-root", default=None)
     ap.add_argument("--placeholders", action="store_true")
+    ap.add_argument("--out", default=None, help="output folder (default: paper/generated)")
     a = ap.parse_args()
+    global GEN
+    if a.out:
+        GEN = Path(a.out)
     GEN.mkdir(parents=True, exist_ok=True)
     if a.placeholders:
         placeholders(); return

@@ -27,6 +27,7 @@ from glaucoma_probe.utils import load_json, save_json, save_table  # noqa: E402
 
 p = base_parser(__doc__)
 p.add_argument("--bootstrap", type=int, default=1000)
+p.add_argument("--only", choices=["attribution"], default=None, help="recompute only the alert attribution (v1.3.1)")
 a = p.parse_args()
 cfg, d = setup(a)
 out = d.root / "revision"
@@ -43,6 +44,10 @@ val = dict(np.load(require(d.latents / "val_pairs.npz", "04_fit_probe.py"), allo
 probe = joblib.load(d.probe / "behavioral_integrity_probe.joblib")
 val_bis = np.load(d.probe / "validation_nominal_bis.npy")
 cal = load_json(d.root / "calibration.json")
+
+if a.only == "attribution":
+    V.alert_attribution(scores, probe.warning_threshold).pipe(save_table, out / "alert_attribution.csv")
+    print("alert attribution rewritten:", out / "alert_attribution.csv"); raise SystemExit(0)
 
 print("R1 paired comparison ...", flush=True)
 comps = V.comparator_scores(scores, stress_lat, probe, train, val, cal["temperature"])
